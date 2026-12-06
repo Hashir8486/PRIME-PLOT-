@@ -39,39 +39,39 @@ st.set_page_config(
 )
 
 THEME_TOKENS = {
-    "Sunset Coral": {
-        "bg": "#FFFCF7",
+    "Midnight Neon": {
+        "bg": "#090D16",
+        "surface": "#111827",
+        "surface_alt": "#162033",
+        "border": "#26354D",
+        "text": "#F1F5F9",
+        "muted": "#94A3B8",
+        "primary": "#22D3EE",
+        "secondary": "#34D399",
+        "accent": "#A78BFA",
+        "rose": "#38BDF8",
+        "hero_grad": "linear-gradient(125deg, #0F172A 0%, #0E7490 48%, #6D28D9 100%)",
+        "plotly_template": "plotly_dark",
+        "map_tiles": "OpenStreetMap",
+        "map_attr": "&copy; OpenStreetMap contributors",
+        "dark_map_css": ".leaflet-tile-pane { filter: invert(92%) hue-rotate(195deg) brightness(92%) contrast(92%); }",
+    },
+    "Daylight Cyan": {
+        "bg": "#F8FAFC",
         "surface": "#FFFFFF",
-        "surface_alt": "#FFF3EB",
-        "border": "#FCD9C4",
-        "text": "#1A1625",
-        "muted": "#63566E",
-        "primary": "#E11D48",
-        "secondary": "#F97316",
-        "accent": "#F59E0B",
-        "rose": "#DB2777",
-        "hero_grad": "linear-gradient(125deg, #FF4D4D 0%, #F97316 50%, #DB2777 100%)",
+        "surface_alt": "#EEF6FF",
+        "border": "#CBD5E1",
+        "text": "#0F172A",
+        "muted": "#475569",
+        "primary": "#0284C7",
+        "secondary": "#059669",
+        "accent": "#7C3AED",
+        "rose": "#0891B2",
+        "hero_grad": "linear-gradient(125deg, #0284C7 0%, #0D9488 50%, #6D28D9 100%)",
         "plotly_template": "plotly_white",
         "map_tiles": "OpenStreetMap",
         "map_attr": "&copy; OpenStreetMap contributors",
         "dark_map_css": "",
-    },
-    "Sunset Midnight": {
-        "bg": "#13101A",
-        "surface": "#1D1827",
-        "surface_alt": "#261F33",
-        "border": "#3D314F",
-        "text": "#FFF7F2",
-        "muted": "#C8BBD4",
-        "primary": "#FF5A5F",
-        "secondary": "#FB923C",
-        "accent": "#FBBF24",
-        "rose": "#F472B6",
-        "hero_grad": "linear-gradient(125deg, #E11D48 0%, #EA580C 52%, #BE185D 100%)",
-        "plotly_template": "plotly_dark",
-        "map_tiles": "OpenStreetMap",
-        "map_attr": "&copy; OpenStreetMap contributors",
-        "dark_map_css": ".leaflet-tile-pane { filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(90%); }",
     },
 }
 
@@ -117,7 +117,7 @@ def inject_theme_css(tokens: dict[str, str]) -> None:
             padding: 1.6rem 2rem;
             margin-bottom: 1.2rem;
             color: #FFFFFF;
-            box-shadow: 0 10px 28px rgba(255, 77, 77, 0.18);
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.16);
         }}
         .jaipur-hero h1 {{
             margin: 0 0 0.35rem 0;
@@ -351,10 +351,13 @@ def build_cluster_folium_map(
         f"<div style='margin-bottom:3px;'><span style='display:inline-block;width:11px;height:11px;background:{c};border-radius:50%;margin-right:6px;'></span>{html.escape(lbl)}</div>"
         for c, lbl in legend_rows
     )
+    legend_bg = "rgba(17,24,39,0.94)" if dark_mode else "rgba(255,255,255,0.94)"
+    legend_fg = "#F1F5F9" if dark_mode else "#0F172A"
+    legend_bd = "#26354D" if dark_mode else "#CBD5E1"
     legend_box = (
-        "<div style='position:fixed;bottom:20px;left:20px;z-index:9999;background:rgba(255,255,255,0.94);"
-        "color:#1E1B24;padding:9px 12px;border-radius:10px;border:1px solid #E5D4C0;font-size:11.5px;"
-        "box-shadow:0 4px 12px rgba(0,0,0,0.12);max-width:270px;'>"
+        f"<div style='position:fixed;bottom:20px;left:20px;z-index:9999;background:{legend_bg};"
+        f"color:{legend_fg};padding:9px 12px;border-radius:10px;border:1px solid {legend_bd};font-size:11.5px;"
+        "box-shadow:0 4px 12px rgba(0,0,0,0.22);max-width:270px;'>"
         f"<b style='display:block;margin-bottom:4px;'>Legend ({html.escape(color_by)})</b>{legend_html_items}</div>"
     )
     m.get_root().html.add_child(folium.Element(legend_box))
@@ -374,7 +377,7 @@ def main() -> None:
 
     # Initialize session state defaults
     if "theme_mode" not in st.session_state:
-        st.session_state["theme_mode"] = "Sunset Coral"
+        st.session_state["theme_mode"] = "Midnight Neon"
     if "crime_df" not in st.session_state:
         st.session_state["crime_df"] = None
         st.session_state["crime_join_col"] = ""
@@ -388,8 +391,8 @@ def main() -> None:
         st.caption("Jaipur Neighborhood Explorer")
         theme_choice = st.radio(
             "Theme Appearance",
-            options=["Sunset Coral", "Sunset Midnight"],
-            index=0 if st.session_state["theme_mode"] == "Sunset Coral" else 1,
+            options=["Midnight Neon", "Daylight Cyan"],
+            index=0 if st.session_state["theme_mode"] == "Midnight Neon" else 1,
             horizontal=True,
         )
         st.session_state["theme_mode"] = theme_choice
@@ -523,7 +526,7 @@ def main() -> None:
                 map_tiles=tokens["map_tiles"],
                 map_attr=tokens["map_attr"],
                 cluster_profiles=cluster_out["cluster_profiles"],
-                dark_mode=(theme_choice == "Sunset Midnight"),
+                dark_mode=(theme_choice == "Midnight Neon"),
             )
             st_folium(fmap, use_container_width=True, height=530, returned_objects=[])
 
@@ -759,7 +762,7 @@ def main() -> None:
                 orientation="h",
                 text="Count",
                 color="Count",
-                color_continuous_scale=["#FBBF24", "#F97316", "#DB2777"],
+                color_continuous_scale=["#38BDF8", "#22D3EE", "#A78BFA"],
                 template=tokens["plotly_template"],
                 title=f"Top OSM Venue Categories within {radius_meters:,}m of {inspect_one} ({len(one_venues)} POIs)",
             )
@@ -779,7 +782,7 @@ def main() -> None:
             y="Mean POIs",
             color="Livability Pillar",
             barmode="group",
-            color_discrete_sequence=["#E11D48", "#F97316", "#F59E0B", "#DB2777", "#10B981"],
+            color_discrete_sequence=["#22D3EE", "#34D399", "#A78BFA", "#38BDF8", "#F472B6"],
             template=tokens["plotly_template"],
             title=f"Mean Essential Amenities per Locality ({radius_meters:,}m) Across Jaipur Zones",
         )

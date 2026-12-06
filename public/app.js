@@ -12,7 +12,7 @@
   const state = {
     data: null,
     wards: null,
-    theme: "light",
+    theme: "dark",
     radius: 1500,
     k: 6,
     colorBy: "cluster",
@@ -44,13 +44,13 @@
   function themePalette() {
     const dark = state.theme === "dark";
     return {
-      text: dark ? "#FFF7F2" : "#1A1625",
-      muted: dark ? "#C8BBD4" : "#63566E",
-      grid: dark ? "rgba(255,255,255,0.10)" : "rgba(26,22,37,0.08)",
-      primary: dark ? "#FF5A5F" : "#E11D48",
-      secondary: dark ? "#FB923C" : "#F97316",
-      accent: dark ? "#FBBF24" : "#F59E0B",
-      rose: dark ? "#F472B6" : "#DB2777",
+      text: dark ? "#F1F5F9" : "#0F172A",
+      muted: dark ? "#94A3B8" : "#475569",
+      grid: dark ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.08)",
+      primary: dark ? "#22D3EE" : "#0284C7",
+      secondary: dark ? "#34D399" : "#059669",
+      accent: dark ? "#A78BFA" : "#7C3AED",
+      rose: dark ? "#38BDF8" : "#0891B2",
     };
   }
 
@@ -303,8 +303,8 @@
       const popupHtml = `
         <div style="font-family:sans-serif;font-size:13px;min-width:210px;">
           <strong>${escapeHtml(row.name)}</strong><br>
-          <span style="color:#5B5263;">${escapeHtml(row.zone)} &bull; ${escapeHtml(row.archetype)}</span>
-          <hr style="margin:5px 0;border:0;border-top:1px solid #E5D4C0;">
+          <span style="opacity:0.78;">${escapeHtml(row.zone)} &bull; ${escapeHtml(row.archetype)}</span>
+          <hr style="margin:5px 0;border:0;border-top:1px solid rgba(148,163,184,0.3);">
           <strong>Cluster:</strong> ${row.cluster} | <strong>Readiness:</strong> ${row.readiness}/100<br>
           <strong>Matched POIs:</strong> ${row.total_pois}<br>
           <strong>Top 3:</strong> ${row.top_10_venues.slice(0, 3).map(escapeHtml).join(", ")}
@@ -686,7 +686,7 @@
     const rSlice = getRadiusSlice();
     const zones = Array.from(new Set(merged.map((m) => m.zone))).sort();
     const pillars = state.data.meta.pillars;
-    const pColors = ["#E11D48", "#F97316", "#F59E0B", "#DB2777", "#10B981"];
+    const pColors = ["#22D3EE", "#34D399", "#A78BFA", "#38BDF8", "#F472B6"];
 
     upsertChart("chart-zone", {
       type: "bar",
