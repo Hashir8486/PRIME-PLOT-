@@ -840,87 +840,29 @@ html[data-theme="light"] .pill-toggle {
 
 .hero-globe-stage {
   position: relative;
-  inline-size: 220px;
-  block-size: 220px;
-  perspective: 720px;
+  inline-size: 230px;
+  block-size: 230px;
   display: grid;
   place-items: center;
 }
 
-.hero-globe-svg {
-  max-inline-size: 100%;
-  block-size: auto;
-  opacity: 0.94;
-  pointer-events: none;
+.hero-globe-canvas {
+  display: block;
+  inline-size: 230px;
+  block-size: 230px;
+  cursor: grab;
+  touch-action: pan-y;
+  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.55));
 }
 
-.hero-globe-axis {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-16deg);
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.globe-meridian {
-  position: absolute;
-  inset: 0;
-  backface-visibility: visible;
-}
-
-.globe-meridian--a {
-  transform: rotateY(0deg);
-}
-
-.globe-meridian--b {
-  transform: rotateY(60deg);
-}
-
-.globe-meridian--c {
-  transform: rotateY(120deg);
-}
-
-.globe-orbit-ring {
-  transform-origin: 120px 120px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .globe-meridian {
-    animation: globeRevolveY 16s linear infinite;
-  }
-
-  .globe-meridian--b {
-    animation-delay: -5.33s;
-  }
-
-  .globe-meridian--c {
-    animation-delay: -10.66s;
-  }
-
-  .globe-orbit-ring {
-    animation: globeSpinZ 26s linear infinite;
-  }
-}
-
-.hero-globe-stage.is-paused .globe-meridian,
-.hero-globe-stage.is-paused .globe-orbit-ring {
-  animation-play-state: paused;
-}
-
-@keyframes globeRevolveY {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(360deg); }
-}
-
-@keyframes globeSpinZ {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.hero-globe-canvas:active {
+  cursor: grabbing;
 }
 
 .globe-pause-btn {
   position: absolute;
-  inset-block-end: 4px;
-  inset-inline-end: 4px;
+  inset-block-end: 6px;
+  inset-inline-end: 6px;
   z-index: 2;
   cursor: pointer;
   display: inline-flex;

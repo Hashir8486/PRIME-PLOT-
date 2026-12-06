@@ -1677,20 +1677,309 @@
     const heroExplore = document.getElementById("hero-explore-btn");
     if (heroExplore) heroExplore.addEventListener("click", () => navigateToTab("tab-map"));
 
-    const globeStage = document.getElementById("hero-globe-stage");
-    const globePauseBtn = document.getElementById("globe-pause-btn");
-    if (globeStage && globePauseBtn) {
-      globePauseBtn.addEventListener("click", () => {
-        const paused = globeStage.classList.toggle("is-paused");
-        const pauseIcon = globePauseBtn.querySelector(".icon-pause");
-        const playIcon = globePauseBtn.querySelector(".icon-play");
-        if (pauseIcon) pauseIcon.hidden = paused;
-        if (playIcon) playIcon.hidden = !paused;
-        const nextLabel = paused ? "Play globe rotation" : "Pause globe rotation";
-        globePauseBtn.setAttribute("aria-label", nextLabel);
-        globePauseBtn.title = nextLabel;
+    setupHeroGlobe3D();
+  }
+
+  function setupHeroGlobe3D() {
+    const canvas = document.getElementById("hero-globe-canvas");
+    const stage = document.getElementById("hero-globe-stage");
+    const pauseBtn = document.getElementById("globe-pause-btn");
+    if (!canvas || !stage) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const size = 230;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = 94;
+
+    // 180 Fibonacci lattice points on unit sphere
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const lattice = [];
+    const totalPts = 180;
+    for (let i = 0; i < totalPts; i += 1) {
+      const y = 1 - (i / (totalPts - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+      lattice.push({ x: Math.cos(theta) * r, y, z: Math.sin(theta) * r });
+    }
+
+    // Highlighted spatial cluster beacons on the sphere surface
+    const beacons = [
+      { lat: 0.46, lon: 1.32, color: "#FF7A1A", size: 3.4 },
+      { lat: 0.52, lon: 1.48, color: "#FB923C", size: 2.8 },
+      { lat: -0.35, lon: 2.6, color: "#60A5FA", size: 2.8 },
+      { lat: 0.72, lon: -0.6, color: "#60A5FA", size: 2.6 },
+      { lat: -0.62, lon: -1.1, color: "#FF7A1A", size: 3.0 },
+      { lat: 0.15, lon: -2.4, color: "#60A5FA", size: 2.6 },
+      { lat: 0.25, lon: 0.2, color: "#FB923C", size: 2.7 },
+      { lat: -0.18, lon: 0.9, color: "#FF7A1A", size: 2.5 },
+      { lat: 0.85, lon: 2.1, color: "#93C5FD", size: 2.4 },
+      { lat: -0.78, lon: 1.9, color: "#F97316", size: 2.5 },
+      { lat: 0.05, lon: 3.1, color: "#60A5FA", size: 2.7 },
+      { lat: -0.42, lon: -2.2, color: "#FB923C", size: 2.6 },
+    ].map((b) => ({
+      x: Math.cos(b.lat) * Math.cos(b.lon),
+      y: -Math.sin(b.lat),
+      z: Math.cos(b.lat) * Math.sin(b.lon),
+      color: b.color,
+      size: b.size,
+    }));
+
+    const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    let userPaused = Boolean(motionQuery && motionQuery.matches);
+    let yaw = 0.8;
+    let pitch = 0.34;
+    let dragging = false;
+    let dragX = 0;
+    let dragY = 0;
+    let rafId = null;
+
+    function syncPauseUi() {
+      stage.classList.toggle("is-paused", userPaused);
+      if (!pauseBtn) return;
+      const pauseIcon = pauseBtn.querySelector(".icon-pause");
+      const playIcon = pauseBtn.querySelector(".icon-play");
+      if (pauseIcon) pauseIcon.hidden = userPaused;
+      if (playIcon) playIcon.hidden = !userPaused;
+      const label = userPaused ? "Play globe rotation" : "Pause globe rotation";
+      pauseBtn.setAttribute("aria-label", label);
+      pauseBtn.title = label;
+    }
+
+    function project(x0, y0, z0) {
+      const cyRot = Math.cos(yaw);
+      const syRot = Math.sin(yaw);
+      const x1 = x0 * cyRot + z0 * syRot;
+      const z1 = -x0 * syRot + z0 * cyRot;
+
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+      const y2 = y0 * cp - z1 * sp;
+      const z2 = y0 * sp + z1 * cp;
+
+      // Subtle -15 deg planetary axial roll
+      const cr = 0.9659;
+      const sr = -0.2588;
+      const x3 = x1 * cr - y2 * sr;
+      const y3 = x1 * sr + y2 * cr;
+
+      return { px: cx + x3 * radius, py: cy + y3 * radius, z: z2 };
+    }
+
+    function drawWireRing(latRad, isMeridian, lonOffset) {
+      const steps = 48;
+      for (let s = 0; s < steps; s += 1) {
+        const a0 = (s / steps) * Math.PI * 2;
+        const a1 = ((s + 1) / steps) * Math.PI * 2;
+        const pt = (a) => {
+          if (isMeridian) {
+            return project(Math.cos(a) * Math.cos(lonOffset), Math.sin(a), Math.cos(a) * Math.sin(lonOffset));
+          }
+          const cr = Math.cos(latRad);
+          return project(Math.cos(a) * cr, -Math.sin(latRad), Math.sin(a) * cr);
+        };
+        const p0 = pt(a0);
+        const p1 = pt(a1);
+        const zMid = (p0.z + p1.z) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(p0.px, p0.py);
+        ctx.lineTo(p1.px, p1.py);
+        if (zMid >= 0) {
+          ctx.strokeStyle = `rgba(147, 197, 253, ${(0.08 + 0.16 * zMid).toFixed(3)})`;
+          ctx.lineWidth = 0.95;
+        } else {
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.045)";
+          ctx.lineWidth = 0.7;
+        }
+        ctx.stroke();
+      }
+    }
+
+    function renderFrame() {
+      ctx.clearRect(0, 0, size, size);
+
+      // Outer 3D atmospheric glow behind sphere
+      const aura = ctx.createRadialGradient(cx - radius * 0.25, cy - radius * 0.25, radius * 0.2, cx, cy, radius * 1.18);
+      aura.addColorStop(0, "rgba(96, 165, 250, 0.16)");
+      aura.addColorStop(0.65, "rgba(249, 115, 22, 0.08)");
+      aura.addColorStop(1, "rgba(10, 13, 22, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Volumetric 3D dark shaded globe body
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const bodyGrad = ctx.createRadialGradient(cx - radius * 0.36, cy - radius * 0.36, radius * 0.08, cx, cy, radius * 1.05);
+      bodyGrad.addColorStop(0, "rgba(56, 86, 148, 0.46)");
+      bodyGrad.addColorStop(0.42, "rgba(17, 26, 52, 0.86)");
+      bodyGrad.addColorStop(0.84, "rgba(9, 13, 25, 0.95)");
+      bodyGrad.addColorStop(1, "rgba(4, 7, 15, 0.99)");
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+      // 3D Latitude & Meridian grid wrapping around the volume
+      for (const latDeg of [-52, -26, 0, 26, 52]) {
+        drawWireRing((latDeg * Math.PI) / 180, false, 0);
+      }
+      for (let m = 0; m < 6; m += 1) {
+        drawWireRing(0, true, (m * Math.PI) / 6);
+      }
+
+      // Depth-sorted 3D lattice dots + beacon nodes
+      const items = [];
+      for (const pt of lattice) {
+        const p = project(pt.x, pt.y, pt.z);
+        items.push({ kind: "dot", ...p });
+      }
+      const frontBeacons = [];
+      for (const b of beacons) {
+        const p = project(b.x, b.y, b.z);
+        items.push({ kind: "beacon", color: b.color, size: b.size, ...p });
+        if (p.z > 0.12) frontBeacons.push({ ...p, color: b.color });
+      }
+
+      // Great-circle style connecting arcs on front hemisphere
+      for (let i = 0; i < frontBeacons.length - 1; i += 2) {
+        const a = frontBeacons[i];
+        const b = frontBeacons[i + 1];
+        const mx = (a.px + b.px) * 0.5;
+        const my = (a.py + b.py) * 0.5;
+        const lift = 0.84;
+        ctx.beginPath();
+        ctx.moveTo(a.px, a.py);
+        ctx.quadraticCurveTo(cx + (mx - cx) * (2 - lift), cy + (my - cy) * (2 - lift), b.px, b.py);
+        ctx.strokeStyle = "rgba(249, 115, 22, 0.30)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "dot") {
+          const front = it.z >= 0;
+          const alpha = front ? 0.22 + 0.56 * it.z : 0.05 + 0.08 * (1 + it.z);
+          const rDot = front ? 1.0 + 0.85 * it.z : 0.8;
+          ctx.fillStyle = front
+            ? `rgba(191, 219, 254, ${alpha.toFixed(3)})`
+            : `rgba(100, 116, 139, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(it.px, it.py, rDot, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const frontAlpha = it.z >= 0 ? 0.55 + 0.45 * it.z : 0.14;
+          const haloR = it.size * (it.z >= 0 ? 3.2 : 1.6);
+          const halo = ctx.createRadialGradient(it.px, it.py, 0.5, it.px, it.py, haloR);
+          halo.addColorStop(0, it.color);
+          halo.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = frontAlpha * 0.65;
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(it.px, it.py, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = frontAlpha;
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          ctx.arc(it.px, it.py, it.z >= 0 ? it.size : it.size * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Inner specular glass crescent highlight (3D rim sheen)
+      const rim = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+      rim.addColorStop(0, "rgba(191, 219, 254, 0.42)");
+      rim.addColorStop(0.45, "rgba(148, 163, 184, 0.12)");
+      rim.addColorStop(1, "rgba(249, 115, 22, 0.32)");
+      ctx.strokeStyle = rim;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 0.8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function tick() {
+      if (!userPaused && !dragging && !document.hidden) {
+        yaw += 0.0052;
+      }
+      renderFrame();
+      if (!userPaused || dragging) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", () => {
+        userPaused = !userPaused;
+        syncPauseUi();
+        if (userPaused) renderFrame();
+        else startLoop();
       });
     }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      dragX = e.clientX;
+      dragY = e.clientY;
+      if (typeof canvas.setPointerCapture === "function") {
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      startLoop();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragX;
+      const dy = e.clientY - dragY;
+      dragX = e.clientX;
+      dragY = e.clientY;
+      yaw += dx * 0.01;
+      pitch = Math.max(-0.85, Math.min(0.85, pitch + dy * 0.008));
+      renderFrame();
+    });
+
+    const endDrag = () => {
+      dragging = false;
+    };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    if (motionQuery && typeof motionQuery.addEventListener === "function") {
+      motionQuery.addEventListener("change", (e) => {
+        userPaused = e.matches;
+        syncPauseUi();
+        if (userPaused) renderFrame();
+        else startLoop();
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !userPaused) startLoop();
+    });
+
+    syncPauseUi();
+    renderFrame();
+    if (!userPaused) startLoop();
   }
 
   async function boot() {
