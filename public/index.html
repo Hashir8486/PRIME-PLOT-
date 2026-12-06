@@ -77,6 +77,7 @@
             <li><a href="#panel-finder" data-nav-tab="tab-finder">Relocation Finder</a></li>
             <li><a href="#panel-compare" data-nav-tab="tab-compare">Compare &amp; Venues</a></li>
             <li><a href="#panel-analytics" data-nav-tab="tab-analytics">Zone Analytics</a></li>
+            <li><a href="#panel-developers" data-nav-tab="tab-developers">Developers</a></li>
             <li><button type="button" class="nav-about-btn" data-open-about aria-haspopup="dialog">About</button></li>
             <li><a href="https://github.com/Hashir8486/PRIME-PLOT-" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
           </ul>
@@ -285,6 +286,10 @@
           <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">
             <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
             <span>Zone Analytics &amp; Crime CSV</span>
+          </button>
+          <button type="button" role="tab" id="tab-developers" aria-selected="false" tabindex="-1">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Developers</span>
           </button>
         </div>
 
@@ -544,11 +549,117 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 5: Developers -->
+        <section role="tabpanel" id="panel-developers" aria-labelledby="tab-developers" class="tab-panel" hidden>
+          <div class="panel-inner">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">Meet the Developers</h2>
+                <p class="section-desc">How PRIME PLOT was engineered end to end — from geospatial data science &amp; machine learning to interactive frontend development &amp; cloud deployment.</p>
+              </div>
+              <a href="https://github.com/Hashir8486/PRIME-PLOT-" target="_blank" rel="noopener noreferrer" class="btn-outline">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5a5.4 5.4 0 0 0-1-3.8 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C5.3 1.4 4.1 1.8 4.1 1.8a5 5 0 0 0-.1 3.8A5.4 5.4 0 0 0 3 9.4c0 3.5 3 5.5 6 5.5-.4.5-.7 1.1-.8 1.9v4"></path></svg>
+                <span>GitHub Repository ↗</span>
+              </a>
+            </div>
+
+            <div class="devs-grid">
+              <article class="dev-card">
+                <div class="dev-card-head">
+                  <span class="dev-avatar dev-avatar--blue" aria-hidden="true">P</span>
+                  <div>
+                    <div class="spotlight-eyebrow">Data Science &amp; ML Pipeline</div>
+                    <h3 class="dev-name">PEEYUSH</h3>
+                    <p class="dev-role">Exploratory Data Analysis, K-Means Clustering &amp; Model Pipeline</p>
+                  </div>
+                </div>
+                <p class="dev-summary">
+                  Led the geospatial data science workflow behind PRIME PLOT — turning raw OpenStreetMap points of interest and Jaipur municipal boundaries into structured livability intelligence and validated unsupervised neighborhood clusters.
+                </p>
+                <ul class="dev-list">
+                  <li><strong>Exploratory Data Analysis (EDA):</strong> Investigated amenity distributions across 32 Jaipur localities and 12,487+ OpenStreetMap POIs across five urban zones and multiple Haversine catchment radii (500 m – 2,500 m).</li>
+                  <li><strong>Feature Engineering &amp; Scoring:</strong> Engineered normalized 5-pillar livability scores covering Healthcare, Education, Green &amp; Fitness, Transit Access, and Daily Retail &amp; Banking.</li>
+                  <li><strong>K-Means Clustering &amp; Validation:</strong> Built unsupervised K-Means models across K = 3 to 8, evaluated cluster cohesion via Elbow Inertia and Silhouette scoring, and defined distinct neighborhood archetypes.</li>
+                  <li><strong>Model &amp; Data Pipeline Building:</strong> Structured repeatable data-prep notebooks and spatial feature pipelines generating multi-radius cluster metrics and GeoJSON ward datasets.</li>
+                </ul>
+                <div class="dev-tags">
+                  <span class="dev-tag">Python</span>
+                  <span class="dev-tag">Exploratory Data Analysis</span>
+                  <span class="dev-tag">Scikit-Learn</span>
+                  <span class="dev-tag">K-Means Clustering</span>
+                  <span class="dev-tag">Feature Pipeline</span>
+                </div>
+              </article>
+
+              <article class="dev-card dev-card--featured">
+                <div class="dev-card-head">
+                  <span class="dev-avatar" aria-hidden="true">H</span>
+                  <div>
+                    <div class="spotlight-eyebrow">Full-Stack Web &amp; Deployment</div>
+                    <h3 class="dev-name">HASHIR</h3>
+                    <p class="dev-role">Application Development, UI/UX Engineering &amp; Cloud Deployment</p>
+                  </div>
+                </div>
+                <p class="dev-summary">
+                  Handled everything from application development to live production deployment — architecting the interactive geospatial interface, visual design system, client-side analytics tools, and CI/CD release pipeline.
+                </p>
+                <ul class="dev-list">
+                  <li><strong>Frontend &amp; Interactive Application:</strong> Developed the responsive web app with Obsidian Glass styling, Hawa Mahal backdrop integration, light/dark theme persistence, and native modal/popover UI flows.</li>
+                  <li><strong>Interactive Maps, Charts &amp; 3D Visuals:</strong> Integrated interactive Leaflet mapping with JMC ward overlays, Chart.js radar/diagnostic visuals, weighted Relocation Finder CSV export, client-side Crime CSV scoring, and the interactive 3D Canvas globe.</li>
+                  <li><strong>Navigation &amp; Cross-Platform Experience:</strong> Built the sticky responsive navbar, sidebar zone/cluster state controls, sortable neighborhood explorer tables, and Python Streamlit companion app.</li>
+                  <li><strong>GitHub &amp; Production Deployment:</strong> Managed GitHub version control (<code>Hashir8486/PRIME-PLOT-</code>), configured static asset routing and cache headers in Vercel, and shipped continuous production deployments.</li>
+                </ul>
+                <div class="dev-tags">
+                  <span class="dev-tag">HTML5 / CSS3</span>
+                  <span class="dev-tag">Vanilla JavaScript</span>
+                  <span class="dev-tag">Leaflet &amp; Chart.js</span>
+                  <span class="dev-tag">3D Canvas &amp; UI/UX</span>
+                  <span class="dev-tag">GitHub &amp; Vercel Deploy</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="pipeline-card">
+              <h3 class="pipeline-title">End-to-End Engineering Ownership</h3>
+              <div class="pipeline-steps">
+                <div class="pipeline-step">
+                  <span class="pipeline-num">01</span>
+                  <div>
+                    <strong>EDA &amp; Feature Extraction</strong>
+                    <span>Peeyush · OSM POIs &amp; Haversine radii</span>
+                  </div>
+                </div>
+                <div class="pipeline-step">
+                  <span class="pipeline-num">02</span>
+                  <div>
+                    <strong>K-Clustering &amp; ML Pipeline</strong>
+                    <span>Peeyush · K-Means (K = 3–8) &amp; Silhouette</span>
+                  </div>
+                </div>
+                <div class="pipeline-step">
+                  <span class="pipeline-num">03</span>
+                  <div>
+                    <strong>Interactive Web &amp; 3D UI Build</strong>
+                    <span>Hashir · Leaflet, Chart.js &amp; responsive frontend</span>
+                  </div>
+                </div>
+                <div class="pipeline-step">
+                  <span class="pipeline-num">04</span>
+                  <div>
+                    <strong>GitHub &amp; Vercel Production</strong>
+                    <span>Hashir · Repository workflow &amp; live deployment</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <footer class="app-footer">
         <div><strong>PRIME PLOT</strong> · Jaipur Neighborhood Clustering &amp; Livability Explorer · OpenStreetMap Overpass API + Nominatim + DataMeet</div>
-        <div class="footer-devs">Developed by <span>HASHIR</span> &amp; <span>PEEYUSH</span></div>
+        <div class="footer-devs">Developed by <button type="button" class="link-btn footer-devs-btn" data-nav-tab="tab-developers"><span>HASHIR</span> &amp; <span>PEEYUSH</span></button></div>
       </footer>
     </main>
   </div>
@@ -628,6 +739,7 @@
       </div>
 
       <div class="dialog-actions">
+        <button type="button" id="about-devs-link" class="btn-outline" data-nav-tab="tab-developers">Developer Profiles →</button>
         <a href="https://github.com/Hashir8486/PRIME-PLOT-" target="_blank" rel="noopener noreferrer" class="btn-outline">GitHub Repository ↗</a>
         <form method="dialog">
           <button type="submit" class="btn-primary">Done</button>

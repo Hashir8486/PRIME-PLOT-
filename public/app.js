@@ -1656,6 +1656,8 @@
     updateNavLayout(true);
 
     function navigateToTab(tabId) {
+      const aboutDialog = document.getElementById("about-dialog");
+      if (aboutDialog && aboutDialog.open) aboutDialog.close();
       activateTabById(tabId);
       if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
         menu.hidePopover();
@@ -1664,10 +1666,10 @@
       if (shell) shell.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    menu.querySelectorAll("a[data-nav-tab]").forEach((link) => {
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateToTab(link.dataset.navTab);
+    document.querySelectorAll("[data-nav-tab]").forEach((trigger) => {
+      trigger.addEventListener("click", (e) => {
+        if (trigger.tagName === "A") e.preventDefault();
+        navigateToTab(trigger.dataset.navTab);
       });
     });
 
