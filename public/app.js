@@ -149,6 +149,10 @@
       t.setAttribute("tabindex", active ? "0" : "-1");
       panels[idx].hidden = !active;
     });
+    document.querySelectorAll("#site-menu a[data-nav-tab]").forEach((link) => {
+      if (link.dataset.navTab === tabId) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
     if (focusIt) target.focus();
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (tabId === "tab-map" && map) {
@@ -1475,7 +1479,64 @@
     renderAnalytics(merged);
   }
 
+  function setupNavbar() {
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {});
+    }
+
+    const header = document.getElementById("site-header");
+    const inner = document.getElementById("header-inner");
+    const menu = document.getElementById("site-menu");
+    if (!header || !inner || !menu) return;
+
+    let lastHeaderWidth = 0;
+
+    function updateNavLayout(force = false) {
+      const currentWidth = header.clientWidth;
+      const isCurrentlyWide = header.classList.contains("is-wide");
+      if (!force && !isCurrentlyWide && currentWidth <= lastHeaderWidth) return;
+      lastHeaderWidth = currentWidth;
+
+      const wasOpen = menu.hasAttribute("popover") && menu.matches(":popover-open");
+      header.classList.add("is-measuring", "is-wide");
+      menu.removeAttribute("popover");
+
+      const fits = inner.scrollWidth <= inner.clientWidth;
+      if (fits) {
+        header.classList.add("is-wide");
+      } else {
+        header.classList.remove("is-wide");
+        menu.setAttribute("popover", "auto");
+        if (wasOpen && typeof menu.showPopover === "function") {
+          try {
+            menu.showPopover();
+          } catch (_) {}
+        }
+      }
+
+      requestAnimationFrame(() => header.classList.remove("is-measuring"));
+    }
+
+    const ro = new ResizeObserver(() => updateNavLayout(false));
+    ro.observe(header);
+    ro.observe(menu);
+    updateNavLayout(true);
+
+    menu.querySelectorAll("a[data-nav-tab]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        activateTabById(link.dataset.navTab);
+        if (menu.hasAttribute("popover") && menu.matches(":popover-open") && typeof menu.hidePopover === "function") {
+          menu.hidePopover();
+        }
+        const shell = document.querySelector(".tabs-shell");
+        if (shell) shell.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
   async function boot() {
+    setupNavbar();
     setupTabs();
     setupDialog();
     setupTableSorting();
