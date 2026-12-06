@@ -679,8 +679,24 @@ tbody tr:nth-child(even) {
   margin-block-start: 0.75rem;
   padding-block-start: 1rem;
   border-block-start: 1px solid var(--border);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.footer-devs {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.footer-devs span {
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 @media (max-width: 960px) {

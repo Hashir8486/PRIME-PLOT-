@@ -883,5 +883,15 @@ def main() -> None:
                     st.rerun()
 
 
+    render_html(
+        """
+        <div style="margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--j-border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem 1rem;font-size:0.86rem;color:var(--j-muted);">
+            <div><b>PRIME PLOT</b> · Jaipur Neighborhood Clustering &amp; Livability Explorer</div>
+            <div style="font-weight:600;color:var(--j-text);">Developed by <span style="color:var(--j-primary);font-weight:800;">HASHIR</span> &amp; <span style="color:var(--j-primary);font-weight:800;">PEEYUSH</span></div>
+        </div>
+        """
+    )
+
+
 if __name__ == "__main__":
     main()
