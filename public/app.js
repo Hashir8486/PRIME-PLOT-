@@ -39,6 +39,8 @@
   let wardsLayer = null;
   let markerByName = new Map();
   let toastTimer = null;
+  let revealObserver = null;
+  let nudgeGlobeOnScroll = null;
   const charts = {};
 
   function escapeHtml(val) {
@@ -168,6 +170,7 @@
         } catch (_) {}
       }
     });
+    observeScrollReveals();
   }
 
   function setupTabs() {
@@ -1619,6 +1622,7 @@
     renderFinder(filtered);
     renderCompareAndVenues(merged, filtered);
     renderAnalytics(merged);
+    observeScrollReveals();
   }
 
   function isPopoverOpen(el) {
@@ -1977,6 +1981,121 @@
 
     renderFrame();
     if (!reducedMotion) startLoop();
+
+    nudgeGlobeOnScroll = (deltaY) => {
+      if (reducedMotion || dragging) return;
+      yaw += deltaY * 0.0018;
+      renderFrame();
+    };
+  }
+
+  const REVEAL_SELECTOR = [
+    ".kpi-card",
+    ".map-frame-wrap",
+    ".spotlight-card",
+    ".section-header-row",
+    ".cluster-card",
+    ".podium-card",
+    ".chart-card",
+    ".table-wrapper",
+    ".dev-card",
+    ".pipeline-card",
+    ".info-banner",
+    ".app-footer",
+  ].join(", ");
+
+  function observeScrollReveals() {
+    if (!revealObserver) return;
+    const targets = document.querySelectorAll(REVEAL_SELECTOR);
+    targets.forEach((el, idx) => {
+      if (el.classList.contains("is-inview")) return;
+      const rect = typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null;
+      if (rect && rect.width === 0 && rect.height === 0) return;
+      el.style.setProperty("--reveal-delay", `${(idx % 4) * 45}ms`);
+      if (rect && rect.top < (window.innerHeight || 900) * 0.96) {
+        requestAnimationFrame(() => el.classList.add("is-inview"));
+      } else {
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  function setupScrollInteractions() {
+    const header = document.getElementById("site-header");
+    const progressEl = document.getElementById("scroll-progress-bar");
+    const backdropEl = document.querySelector(".bg-backdrop");
+    const topBtn = document.getElementById("scroll-top-btn");
+
+    const motionOk = !window.matchMedia || window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    const supportsCssScroll = typeof CSS !== "undefined" && typeof CSS.supports === "function"
+      && CSS.supports("(animation-timeline: scroll()) and (animation-range: 0% 100%)");
+    const supportsCssView = typeof CSS !== "undefined" && typeof CSS.supports === "function"
+      && CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+
+    if (!supportsCssView && motionOk && typeof IntersectionObserver !== "undefined") {
+      document.documentElement.classList.add("has-reveal-io");
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-inview");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -30px 0px", threshold: 0.06 }
+      );
+      observeScrollReveals();
+    }
+
+    let lastY = window.scrollY || 0;
+    let scrollTicking = false;
+
+    function updateOnScroll() {
+      scrollTicking = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const delta = y - lastY;
+      lastY = y;
+
+      if (header) header.classList.toggle("is-scrolled", y > 24);
+      if (topBtn) topBtn.classList.toggle("is-visible", y > 320);
+
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(1, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+      const pct = Math.min(1, Math.max(0, y / maxScroll));
+
+      if (!supportsCssScroll) {
+        if (progressEl) progressEl.style.setProperty("--scroll-progress", pct.toFixed(4));
+        if (backdropEl && motionOk) {
+          const shift = (-24 * pct).toFixed(2);
+          const scale = (1.04 - 0.04 * pct).toFixed(4);
+          backdropEl.style.transform = `translate3d(0, ${shift}px, 0) scale(${scale})`;
+        }
+      }
+
+      if (nudgeGlobeOnScroll && Math.abs(delta) > 0) {
+        nudgeGlobeOnScroll(Math.max(-80, Math.min(80, delta)));
+      }
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateOnScroll);
+        }
+      },
+      { passive: true }
+    );
+
+    if (topBtn) {
+      topBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: motionOk ? "smooth" : "auto" });
+      });
+    }
+
+    updateOnScroll();
   }
 
   async function boot() {
@@ -1985,6 +2104,7 @@
     setupTabs();
     setupDialog();
     setupTableSorting();
+    setupScrollInteractions();
 
     const dataResp = await fetch("data/prime_plot_data.json");
     if (!dataResp.ok) throw new Error("Failed to load data/prime_plot_data.json");

@@ -15,6 +15,13 @@
 
 html {
   background-color: var(--bg);
+  scroll-padding-top: 76px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html[data-theme="dark"] {
@@ -86,7 +93,8 @@ body {
 
 .bg-backdrop {
   position: fixed;
-  inset: 0;
+  inset: -3% 0;
+  block-size: 106dvh;
   z-index: 0;
   pointer-events: none;
   background-color: var(--bg);
@@ -195,6 +203,13 @@ h1, h2, h3, .brand-title, .kpi-value, .podium-name {
   border-block-end: 1px solid var(--border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(8, 5, 14, 0.20);
   padding-inline: clamp(1rem, 2.5vw, 2rem);
+  transition: background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.site-header.is-scrolled {
+  background: var(--surface-strong);
+  border-block-end-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
 .header-inner {
@@ -203,6 +218,23 @@ h1, h2, h3, .brand-title, .kpi-value, .podium-name {
   justify-content: space-between;
   gap: 1.25rem;
   min-block-size: 58px;
+  transition: min-block-size 0.24s ease;
+}
+
+.site-header.is-scrolled .header-inner {
+  min-block-size: 50px;
+}
+
+.scroll-progress-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2.5px;
+  background: linear-gradient(90deg, var(--primary) 0%, #FBBF24 55%, var(--accent) 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  opacity: 0.92;
 }
 
 .header-inner > * {
@@ -1763,10 +1795,165 @@ tbody tr:hover {
   text-decoration: none;
 }
 
+/* Scroll-Driven Animations & Smooth Reveal Transitions */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes scrollBarProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes hawaMahalParallax {
+      from { transform: translate3d(0, 0, 0) scale(1.04); }
+      to { transform: translate3d(0, -24px, 0) scale(1); }
+    }
+
+    .scroll-progress-bar {
+      animation: scrollBarProgress auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0% 100%;
+    }
+
+    .bg-backdrop {
+      animation: hawaMahalParallax auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0% 100%;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes cardScrollReveal {
+      from {
+        opacity: 0.22;
+        transform: translate3d(0, 22px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    :is(
+      .kpi-card,
+      .map-frame-wrap,
+      .spotlight-card,
+      .section-header-row,
+      .cluster-card,
+      .podium-card,
+      .chart-card,
+      .table-wrapper,
+      .dev-card,
+      .pipeline-card,
+      .info-banner,
+      .app-footer
+    ) {
+      animation: cardScrollReveal auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 26%;
+    }
+  }
+
+  html.has-reveal-io :is(
+    .kpi-card,
+    .map-frame-wrap,
+    .spotlight-card,
+    .section-header-row,
+    .cluster-card,
+    .podium-card,
+    .chart-card,
+    .table-wrapper,
+    .dev-card,
+    .pipeline-card,
+    .info-banner,
+    .app-footer
+  ):not(.is-inview) {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+
+  html.has-reveal-io :is(
+    .kpi-card,
+    .map-frame-wrap,
+    .spotlight-card,
+    .section-header-row,
+    .cluster-card,
+    .podium-card,
+    .chart-card,
+    .table-wrapper,
+    .dev-card,
+    .pipeline-card,
+    .info-banner,
+    .app-footer
+  ) {
+    transition:
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  html.has-reveal-io :is(
+    .kpi-card,
+    .map-frame-wrap,
+    .spotlight-card,
+    .section-header-row,
+    .cluster-card,
+    .podium-card,
+    .chart-card,
+    .table-wrapper,
+    .dev-card,
+    .pipeline-card,
+    .info-banner,
+    .app-footer
+  ).is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.scroll-top-btn {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-end: 20px;
+  z-index: 880;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 38px;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-md);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.94);
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.scroll-top-btn.is-visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.scroll-top-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
 /* Live Toast */
 .toast-live {
   position: fixed;
-  inset-block-end: 20px;
+  inset-block-end: 66px;
   inset-inline-end: 20px;
   z-index: 900;
   background: var(--surface-strong);
