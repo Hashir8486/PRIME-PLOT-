@@ -3,6 +3,10 @@
 :root {
   color-scheme: light dark;
   --glass-blur: blur(20px) saturate(160%);
+  --ease-aerocon: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-hover: cubic-bezier(0, 0, 0.2, 1);
+  --dur-lift: 0.5s;
+  --dur-reveal: 0.6s;
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
@@ -137,7 +141,7 @@ html[data-theme="light"] .bg-backdrop {
   color: var(--primary);
   background: rgba(249, 115, 22, 0.11);
   border: 1px solid rgba(249, 115, 22, 0.28);
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  transition: transform 0.32s var(--ease-aerocon), border-color 0.28s var(--ease-hover), background-color 0.28s var(--ease-hover), box-shadow 0.28s var(--ease-hover);
 }
 
 .kpi-icon-ring--blue {
@@ -203,7 +207,24 @@ h1, h2, h3, .brand-title, .kpi-value, .podium-name {
   border-block-end: 1px solid var(--border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(8, 5, 14, 0.20);
   padding-inline: clamp(1rem, 2.5vw, 2rem);
-  transition: background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  transition: background-color 0.32s var(--ease-hover), box-shadow 0.32s var(--ease-hover), border-color 0.32s var(--ease-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes aeroHeaderDrop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -28px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .site-header {
+    animation: aeroHeaderDrop 0.55s var(--ease-aerocon) both;
+  }
 }
 
 .site-header.is-scrolled {
@@ -218,7 +239,7 @@ h1, h2, h3, .brand-title, .kpi-value, .podium-name {
   justify-content: space-between;
   gap: 1.25rem;
   min-block-size: 58px;
-  transition: min-block-size 0.24s ease;
+  transition: min-block-size 0.3s var(--ease-hover);
 }
 
 .site-header.is-scrolled .header-inner {
@@ -315,13 +336,31 @@ html[data-theme="light"] .theme-option-light {
   font-size: 0.85rem;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 4px 18px rgba(249, 115, 22, 0.38);
-  transition: filter 0.16s ease, box-shadow 0.16s ease, scale 0.15s ease-out;
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.40);
+  transition: filter 0.28s var(--ease-hover), box-shadow 0.3s var(--ease-hover), transform 0.3s var(--ease-hover);
+}
+
+.btn-nav-cta .ui-icon {
+  transition: transform 0.28s var(--ease-hover);
 }
 
 .btn-nav-cta:hover {
   filter: brightness(1.07);
-  box-shadow: 0 6px 24px rgba(249, 115, 22, 0.52);
+  box-shadow: 0 10px 28px rgba(249, 115, 22, 0.52);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-nav-cta:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .btn-nav-cta:hover .ui-icon {
+    transform: scale(1.1);
+  }
+
+  .btn-nav-cta:active {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
 }
 
 @media (max-width: 560px) {
@@ -459,13 +498,32 @@ html[data-theme="light"] .theme-option-light {
   font-weight: 500;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.16s ease, background-color 0.16s ease;
+  transition: color 0.24s var(--ease-hover), background-color 0.24s var(--ease-hover);
+}
+
+.site-menu a::after,
+.nav-about-btn::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.65rem;
+  inset-block-end: 0.12rem;
+  border-block-end: 2px solid var(--primary);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s var(--ease-aerocon), opacity 0.22s ease;
 }
 
 .site-menu a:hover,
 .nav-about-btn:hover {
   color: var(--text);
   background: rgba(255, 255, 255, 0.05);
+}
+
+.site-menu a:hover::after,
+.nav-about-btn:hover::after {
+  opacity: 0.55;
+  transform: scaleX(0.75);
 }
 
 .site-menu a[aria-current="page"] {
@@ -475,11 +533,9 @@ html[data-theme="light"] .theme-option-light {
 }
 
 .site-menu a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
   inset-inline: 0.72rem;
-  inset-block-end: 0.12rem;
-  border-block-end: 2px solid var(--primary);
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 @media (forced-colors: active) {
@@ -730,6 +786,7 @@ html[data-theme="light"] .pill-toggle {
 /* Main Content */
 .main-area {
   min-inline-size: 0;
+  overflow-x: clip;
   padding: 1.35rem clamp(1rem, 2.5vw, 2rem);
   display: flex;
   flex-direction: column;
@@ -783,7 +840,7 @@ html[data-theme="light"] .pill-toggle {
   color: #FB923C;
   font-size: 0.78rem;
   font-weight: 600;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.25s var(--ease-hover), border-color 0.25s var(--ease-hover), transform 0.25s var(--ease-hover);
 }
 
 .hero-status-pill:hover {
@@ -797,6 +854,65 @@ html[data-theme="light"] .pill-toggle {
   border-radius: 50%;
   background: #FF7A1A;
   box-shadow: 0 0 8px #FF7A1A;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes aeroDotPulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.48;
+      transform: scale(1.22);
+    }
+  }
+
+  @keyframes aeroHeroRise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes aeroHeroScale {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .status-dot {
+    animation: aeroDotPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .hero-status-pill {
+    animation: aeroHeroRise 0.65s var(--ease-aerocon) 0.06s both;
+  }
+
+  .hero-display {
+    animation: aeroHeroRise 0.7s var(--ease-aerocon) 0.14s both;
+  }
+
+  .hero-subtitle {
+    animation: aeroHeroRise 0.7s var(--ease-aerocon) 0.24s both;
+  }
+
+  .hero-cta-row {
+    animation: aeroHeroRise 0.7s var(--ease-aerocon) 0.34s both;
+  }
+
+  .hero-visual-col {
+    animation: aeroHeroScale 0.75s var(--ease-aerocon) 0.26s both;
+  }
 }
 
 .hero-display {
@@ -837,7 +953,11 @@ html[data-theme="light"] .pill-toggle {
   border-radius: 10px;
   min-block-size: 42px;
   padding: 0.55rem 1.25rem;
-  box-shadow: 0 6px 24px rgba(249, 115, 22, 0.42);
+  box-shadow: 0 8px 26px rgba(249, 115, 22, 0.42);
+}
+
+.btn-hero .ui-icon {
+  transition: transform 0.28s var(--ease-hover);
 }
 
 .btn-hero-secondary {
@@ -853,12 +973,31 @@ html[data-theme="light"] .pill-toggle {
   color: #F8FAFC;
   font-size: 0.86rem;
   font-weight: 600;
-  transition: border-color 0.16s ease, background-color 0.16s ease, scale 0.15s ease-out;
+  transition: border-color 0.28s var(--ease-hover), background-color 0.28s var(--ease-hover), transform 0.28s var(--ease-hover), box-shadow 0.28s var(--ease-hover);
+}
+
+.btn-hero-secondary .ui-icon {
+  transition: transform 0.28s var(--ease-hover);
 }
 
 .btn-hero-secondary:hover {
-  border-color: rgba(249, 115, 22, 0.48);
-  background: rgba(24, 30, 48, 0.72);
+  border-color: rgba(249, 115, 22, 0.52);
+  background: rgba(24, 30, 48, 0.78);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-hero:hover .ui-icon {
+    transform: translate3d(4px, 0, 0);
+  }
+
+  .btn-hero-secondary:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .btn-hero-secondary:hover .ui-icon {
+    transform: scale(1.08);
+  }
 }
 
 .hero-visual-col {
@@ -885,6 +1024,14 @@ html[data-theme="light"] .pill-toggle {
   cursor: grab;
   touch-action: pan-y;
   filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.55));
+  transition: transform 0.4s var(--ease-hover), filter 0.4s var(--ease-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-globe-stage:hover .hero-globe-canvas {
+    transform: scale(1.035);
+    filter: drop-shadow(0 20px 42px rgba(249, 115, 22, 0.22));
+  }
 }
 
 .hero-globe-canvas:active {
@@ -942,6 +1089,7 @@ html[data-theme="light"] .pill-toggle {
 }
 
 .kpi-card {
+  position: relative;
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -1256,6 +1404,18 @@ html[data-theme="dark"] .leaflet-popup-tip {
   block-size: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes aeroBarGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .pillar-fill {
+    animation: aeroBarGrow 0.65s var(--ease-aerocon) both;
+  }
 }
 
 .venue-chip-list {
@@ -1291,6 +1451,7 @@ html[data-theme="dark"] .leaflet-popup-tip {
 
 .cluster-card,
 .podium-card {
+  position: relative;
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -1301,30 +1462,70 @@ html[data-theme="dark"] .leaflet-popup-tip {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.32s var(--ease-hover), box-shadow 0.45s var(--ease-hover);
+}
+
+.spotlight-card,
+.chart-card {
+  position: relative;
+}
+
+.kpi-card::before,
+.cluster-card::before,
+.podium-card::before,
+.dev-card::before,
+.pipeline-step::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.32), 0 0 24px rgba(249, 115, 22, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-hover);
 }
 
 .cluster-card:hover,
 .podium-card:hover,
-.kpi-card:hover {
-  border-color: var(--border-strong);
+.kpi-card:hover,
+.pipeline-step:hover {
+  border-color: rgba(249, 115, 22, 0.48);
+  box-shadow: inset 0 1.5px 0 var(--glass-highlight), 0 20px 40px rgba(0, 0, 0, 0.34);
+}
+
+.cluster-card:hover::before,
+.podium-card:hover::before,
+.kpi-card:hover::before,
+.dev-card:hover::before,
+.pipeline-step:hover::before {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .cluster-card,
   .podium-card,
-  .kpi-card {
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  .kpi-card,
+  .pipeline-step {
+    transition: transform var(--dur-lift) var(--ease-hover), border-color 0.35s var(--ease-hover), box-shadow var(--dur-lift) var(--ease-hover);
   }
 
   .cluster-card:hover,
   .podium-card:hover,
   .kpi-card:hover {
-    transform: translateY(-2px);
+    transform: translate3d(0, -6px, 0);
+  }
+
+  .pipeline-step:hover {
+    transform: translate3d(0, -4px, 0);
   }
 
   .kpi-card:hover .kpi-icon-ring {
-    transform: translateY(-1px) scale(1.06);
+    transform: translate3d(0, -2px, 0) scale(1.08);
+  }
+
+  .dev-card:hover .dev-avatar,
+  .pipeline-step:hover .pipeline-num {
+    transform: scale(1.08);
   }
 }
 
@@ -1497,7 +1698,12 @@ tbody tr:hover {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, scale 0.15s ease-out;
+  transition: border-color 0.28s var(--ease-hover), color 0.28s var(--ease-hover), background-color 0.28s var(--ease-hover), box-shadow 0.3s var(--ease-hover), transform 0.28s var(--ease-hover);
+}
+
+.btn-outline .ui-icon,
+.btn-primary .ui-icon {
+  transition: transform 0.28s var(--ease-hover);
 }
 
 .btn-sm {
@@ -1527,8 +1733,24 @@ tbody tr:hover {
   background: var(--btn-grad);
   color: var(--on-primary);
   border: 1px solid rgba(255, 255, 255, 0.36);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.46), var(--shadow-sm);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.46), 0 6px 18px rgba(249, 115, 22, 0.36);
   font-weight: 700;
+}
+
+.btn-primary:hover {
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.48), 0 10px 28px rgba(249, 115, 22, 0.50);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:hover,
+  .btn-outline:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .btn-primary:active,
+  .btn-outline:active {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
 }
 
 .finder-sliders-grid {
@@ -1621,8 +1843,9 @@ tbody tr:hover {
   color: var(--rose);
 }
 
-/* Native <dialog> Inspector Modal (mandatory scroll containment + scoped [open]) */
+/* Native <dialog> Inspector Modal (mandatory scroll containment + @starting-style top-layer transition) */
 .locality-dialog {
+  opacity: 0;
   border: 1px solid var(--border-strong);
   border-radius: 26px;
   background: var(--surface-strong);
@@ -1634,6 +1857,22 @@ tbody tr:hover {
   max-block-size: 88dvh;
   overflow: auto;
   box-shadow: inset 0 1.5px 0 var(--glass-highlight), 0 24px 64px rgba(10, 6, 16, 0.56);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: var(--ease-aerocon);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .locality-dialog {
+    transform: translate3d(0, 16px, 0) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locality-dialog {
+    transition-duration: 0.1s;
+  }
 }
 
 .locality-dialog:modal {
@@ -1641,10 +1880,40 @@ tbody tr:hover {
 }
 
 .locality-dialog::backdrop {
-  background: rgba(5, 9, 18, 0.68);
-  backdrop-filter: blur(6px);
+  background-color: rgba(5, 9, 18, 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: var(--ease-aerocon);
+  transition-behavior: allow-discrete;
+}
+
+.locality-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: none;
+
+    @starting-style {
+      transform: translate3d(0, 16px, 0) scale(0.95);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(5, 9, 18, 0.68);
+    backdrop-filter: blur(6px);
+
+    @starting-style {
+      background-color: rgba(5, 9, 18, 0);
+      backdrop-filter: blur(0px);
+    }
+  }
 }
 
 .dialog-shell {
@@ -1795,8 +2064,38 @@ tbody tr:hover {
   text-decoration: none;
 }
 
-/* Scroll-Driven Animations & Smooth Reveal Transitions */
+/* Scroll-Driven Parallax, Progress Bar, Directional Tab & Aerocon Scroll Reveals */
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes aeroTabEnterForward {
+    from {
+      opacity: 0;
+      transform: translate3d(26px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes aeroTabEnterBackward {
+    from {
+      opacity: 0;
+      transform: translate3d(-26px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .tab-panel.is-entering-forward > .panel-inner {
+    animation: aeroTabEnterForward 0.42s var(--ease-aerocon) both;
+  }
+
+  .tab-panel.is-entering-backward > .panel-inner {
+    animation: aeroTabEnterBackward 0.42s var(--ease-aerocon) both;
+  }
+
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     @keyframes scrollBarProgress {
       from { transform: scaleX(0); }
@@ -1821,38 +2120,6 @@ tbody tr:hover {
     }
   }
 
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes cardScrollReveal {
-      from {
-        opacity: 0.22;
-        transform: translate3d(0, 22px, 0) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    :is(
-      .kpi-card,
-      .map-frame-wrap,
-      .spotlight-card,
-      .section-header-row,
-      .cluster-card,
-      .podium-card,
-      .chart-card,
-      .table-wrapper,
-      .dev-card,
-      .pipeline-card,
-      .info-banner,
-      .app-footer
-    ) {
-      animation: cardScrollReveal auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 26%;
-    }
-  }
-
   html.has-reveal-io :is(
     .kpi-card,
     .map-frame-wrap,
@@ -1860,15 +2127,46 @@ tbody tr:hover {
     .section-header-row,
     .cluster-card,
     .podium-card,
+    .finder-sliders-grid,
     .chart-card,
     .table-wrapper,
     .dev-card,
     .pipeline-card,
+    .pipeline-step,
     .info-banner,
     .app-footer
   ):not(.is-inview) {
     opacity: 0;
-    transform: translate3d(0, 22px, 0) scale(0.985);
+    transform: translate3d(0, 30px, 0) scale(0.975);
+  }
+
+  html.has-reveal-io :is(
+    .map-frame-wrap,
+    .dev-card:first-child,
+    .two-col-grid > .chart-card:first-child
+  ):not(.is-inview) {
+    transform: translate3d(-34px, 0, 0);
+  }
+
+  html.has-reveal-io :is(
+    .spotlight-card,
+    .dev-card:last-child,
+    .two-col-grid > .chart-card:last-child
+  ):not(.is-inview) {
+    transform: translate3d(34px, 0, 0);
+  }
+
+  @media (max-width: 900px) {
+    html.has-reveal-io :is(
+      .map-frame-wrap,
+      .spotlight-card,
+      .dev-card:first-child,
+      .dev-card:last-child,
+      .two-col-grid > .chart-card:first-child,
+      .two-col-grid > .chart-card:last-child
+    ):not(.is-inview) {
+      transform: translate3d(0, 26px, 0) scale(0.98);
+    }
   }
 
   html.has-reveal-io :is(
@@ -1878,18 +2176,20 @@ tbody tr:hover {
     .section-header-row,
     .cluster-card,
     .podium-card,
+    .finder-sliders-grid,
     .chart-card,
     .table-wrapper,
     .dev-card,
     .pipeline-card,
+    .pipeline-step,
     .info-banner,
     .app-footer
   ) {
     transition:
-      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-      border-color 0.18s ease,
-      box-shadow 0.18s ease;
+      opacity var(--dur-reveal) var(--ease-aerocon) var(--reveal-delay, 0ms),
+      transform var(--dur-reveal) var(--ease-aerocon) var(--reveal-delay, 0ms),
+      border-color 0.35s var(--ease-hover),
+      box-shadow var(--dur-lift) var(--ease-hover);
   }
 
   html.has-reveal-io :is(
@@ -1899,15 +2199,22 @@ tbody tr:hover {
     .section-header-row,
     .cluster-card,
     .podium-card,
+    .finder-sliders-grid,
     .chart-card,
     .table-wrapper,
     .dev-card,
     .pipeline-card,
+    .pipeline-step,
     .info-banner,
     .app-footer
   ).is-inview {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
+    transition:
+      opacity var(--dur-reveal) var(--ease-aerocon) var(--reveal-delay, 0ms),
+      transform var(--dur-lift) var(--ease-hover),
+      border-color 0.35s var(--ease-hover),
+      box-shadow var(--dur-lift) var(--ease-hover);
   }
 }
 
@@ -1966,6 +2273,20 @@ tbody tr:hover {
   font-size: 0.86rem;
   font-weight: 600;
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-md);
+  transition: opacity 0.28s var(--ease-aerocon), transform 0.28s var(--ease-aerocon), display 0.28s;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast-live:not([hidden]) {
+    opacity: 1;
+    transform: none;
+
+    @starting-style {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.95);
+    }
+  }
 }
 
 /* Developers Page */
@@ -1976,6 +2297,7 @@ tbody tr:hover {
 }
 
 .dev-card {
+  position: relative;
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -1986,7 +2308,7 @@ tbody tr:hover {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  transition: border-color 0.35s var(--ease-hover), box-shadow var(--dur-lift) var(--ease-hover), transform var(--dur-lift) var(--ease-hover);
 }
 
 .dev-card--featured {
@@ -1994,13 +2316,13 @@ tbody tr:hover {
 }
 
 .dev-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-md);
+  border-color: rgba(249, 115, 22, 0.48);
+  box-shadow: inset 0 1.5px 0 var(--glass-highlight), 0 20px 40px rgba(0, 0, 0, 0.34);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .dev-card:hover {
-    transform: translateY(-2px);
+    transform: translate3d(0, -6px, 0);
   }
 }
 
@@ -2024,6 +2346,7 @@ tbody tr:hover {
   background: var(--btn-grad);
   color: #FFFFFF;
   box-shadow: 0 6px 18px rgba(249, 115, 22, 0.34);
+  transition: transform 0.32s var(--ease-aerocon), box-shadow 0.32s var(--ease-hover);
 }
 
 .dev-avatar--blue {
@@ -2110,6 +2433,7 @@ tbody tr:hover {
 }
 
 .pipeline-step {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -2128,6 +2452,7 @@ tbody tr:hover {
   border-radius: 8px;
   background: rgba(249, 115, 22, 0.14);
   border: 1px solid rgba(249, 115, 22, 0.32);
+  transition: transform 0.32s var(--ease-aerocon), background-color 0.28s var(--ease-hover);
 }
 
 .pipeline-step strong {

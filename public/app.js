@@ -41,6 +41,9 @@
   let toastTimer = null;
   let revealObserver = null;
   let nudgeGlobeOnScroll = null;
+  let activeTabIndex = 0;
+  let tabAnimCounter = 0;
+  let supportsDisplayTransition;
   const charts = {};
 
   function escapeHtml(val) {
@@ -147,12 +150,41 @@
     const target = document.getElementById(tabId);
     if (!target) return;
 
+    const nextIdx = tabs.indexOf(target);
+    const prevIdx = activeTabIndex;
+    const isTabSwitch = nextIdx !== prevIdx && prevIdx >= 0;
+    const dirClass = nextIdx >= prevIdx ? "is-entering-forward" : "is-entering-backward";
+    if (nextIdx >= 0) activeTabIndex = nextIdx;
+
     tabs.forEach((t, idx) => {
       const active = t === target;
       t.setAttribute("aria-selected", String(active));
       t.setAttribute("tabindex", active ? "0" : "-1");
-      panels[idx].hidden = !active;
+      if (panels[idx]) {
+        panels[idx].classList.remove("is-entering-forward", "is-entering-backward");
+        panels[idx].hidden = !active;
+      }
     });
+
+    const activePanel = panels[nextIdx];
+    const motionOk = !window.matchMedia || window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    if (activePanel && isTabSwitch && motionOk) {
+      const token = String(++tabAnimCounter);
+      activePanel.dataset.tabAnimToken = token;
+      void activePanel.offsetWidth;
+      activePanel.classList.add(dirClass);
+      const clearAnim = () => {
+        if (activePanel.dataset.tabAnimToken === token) {
+          activePanel.classList.remove("is-entering-forward", "is-entering-backward");
+        }
+      };
+      const inner = activePanel.querySelector ? activePanel.querySelector(".panel-inner") : null;
+      if (inner && typeof inner.getAnimations === "function") {
+        inner.addEventListener("animationend", clearAnim, { once: true });
+      }
+      setTimeout(clearAnim, 500);
+    }
+
     document.querySelectorAll("#site-menu a[data-nav-tab]").forEach((link) => {
       if (link.dataset.navTab === tabId) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -361,11 +393,69 @@
 
     updateDialogCompareButton(loc.name);
     const dialog = document.getElementById("locality-dialog");
+    dialog.removeAttribute("data-closing");
     dialog.showModal();
+  }
+
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (
+      typeof window.CSS === "undefined"
+      || typeof CSS.supports !== "function"
+      || !CSS.supports("transition-behavior", "allow-discrete")
+      || !document.body
+      || typeof getComputedStyle !== "function"
+      || typeof document.body.appendChild !== "function"
+    ) {
+      supportsDisplayTransition = false;
+      return false;
+    }
+    const probe = document.createElement("div");
+    probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = "none";
+    supportsDisplayTransition = getComputedStyle(probe).display === "block";
+    if (typeof probe.remove === "function") probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return typeof window.CSS !== "undefined"
+      && typeof CSS.supports === "function"
+      && CSS.supports("overlay", "auto")
+      && canTransitionDisplay();
+  }
+
+  async function closeTopLayer(element) {
+    if (!element || !element.open) return;
+    if (!supportsTopLayerExit() && typeof element.getAnimations === "function") {
+      element.setAttribute("data-closing", "");
+      const animations = element.getAnimations({ subtree: true });
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 360)),
+        ]);
+      }
+      if (!element.hasAttribute("data-closing") || !element.open) return;
+      element.removeAttribute("data-closing");
+    }
+    element.close();
   }
 
   function wireDialogLightDismiss(dialog) {
     if (!dialog) return;
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeTopLayer(dialog);
+    });
+    dialog.addEventListener("submit", (e) => {
+      if (e.target && e.target.getAttribute && e.target.getAttribute("method") === "dialog") {
+        e.preventDefault();
+        closeTopLayer(dialog);
+      }
+    });
     // Safari fallback for closedby="any" per dialog guidance
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (e) => {
@@ -377,10 +467,11 @@
         pressedOutside = outside(e);
       });
       dialog.addEventListener("pointerup", (e) => {
-        if (pressedOutside && outside(e)) dialog.close();
+        if (pressedOutside && outside(e)) closeTopLayer(dialog);
       });
     }
     dialog.addEventListener("close", () => {
+      dialog.removeAttribute("data-closing");
       dialog.returnValue = "";
     });
   }
@@ -397,13 +488,16 @@
         if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
           menu.hidePopover();
         }
-        if (aboutDialog && !aboutDialog.open) aboutDialog.showModal();
+        if (aboutDialog && !aboutDialog.open) {
+          aboutDialog.removeAttribute("data-closing");
+          aboutDialog.showModal();
+        }
       });
     });
 
     document.getElementById("dlg-fly-btn").addEventListener("click", () => {
       const target = state.activeDialogName;
-      dialog.close();
+      closeTopLayer(dialog);
       if (target) flyToLocality(target);
     });
 
@@ -1681,7 +1775,7 @@
 
     function navigateToTab(tabId) {
       const aboutDialog = document.getElementById("about-dialog");
-      if (aboutDialog && aboutDialog.open) aboutDialog.close();
+      if (aboutDialog && aboutDialog.open) closeTopLayer(aboutDialog);
       activateTabById(tabId);
       if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
         menu.hidePopover();
@@ -1759,6 +1853,7 @@
     let reducedMotion = Boolean(motionQuery && motionQuery.matches);
     let yaw = 0.8;
     let pitch = 0.34;
+    let scrollSpinVelocity = 0;
     let dragging = false;
     let dragX = 0;
     let dragY = 0;
@@ -1924,7 +2019,9 @@
 
     function tick() {
       if (!reducedMotion && !dragging && !document.hidden) {
-        yaw += 0.0052;
+        yaw += 0.0052 + scrollSpinVelocity;
+        scrollSpinVelocity *= 0.9;
+        if (Math.abs(scrollSpinVelocity) < 0.0001) scrollSpinVelocity = 0;
       }
       renderFrame();
       if (!reducedMotion || dragging) {
@@ -1984,8 +2081,8 @@
 
     nudgeGlobeOnScroll = (deltaY) => {
       if (reducedMotion || dragging) return;
-      yaw += deltaY * 0.0018;
-      renderFrame();
+      scrollSpinVelocity = Math.max(-0.08, Math.min(0.08, scrollSpinVelocity + deltaY * 0.00028));
+      startLoop();
     };
   }
 
@@ -1996,10 +2093,12 @@
     ".section-header-row",
     ".cluster-card",
     ".podium-card",
+    ".finder-sliders-grid",
     ".chart-card",
     ".table-wrapper",
     ".dev-card",
     ".pipeline-card",
+    ".pipeline-step",
     ".info-banner",
     ".app-footer",
   ].join(", ");
@@ -2007,11 +2106,19 @@
   function observeScrollReveals() {
     if (!revealObserver) return;
     const targets = document.querySelectorAll(REVEAL_SELECTOR);
-    targets.forEach((el, idx) => {
-      if (el.classList.contains("is-inview")) return;
+    const parentGroupCounts = new Map();
+    targets.forEach((el) => {
       const rect = typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null;
       if (rect && rect.width === 0 && rect.height === 0) return;
-      el.style.setProperty("--reveal-delay", `${(idx % 4) * 45}ms`);
+      const groupKey = el.parentElement || document.documentElement;
+      const groupIdx = parentGroupCounts.get(groupKey) || 0;
+      parentGroupCounts.set(groupKey, groupIdx + 1);
+      if (el.classList.contains("is-inview")) return;
+      if (!el.dataset.revealDelaySet) {
+        const delayMs = Math.min(300, (groupIdx % 4) * 75);
+        el.style.setProperty("--reveal-delay", `${delayMs}ms`);
+        el.dataset.revealDelaySet = "1";
+      }
       if (rect && rect.top < (window.innerHeight || 900) * 0.96) {
         requestAnimationFrame(() => el.classList.add("is-inview"));
       } else {
@@ -2029,10 +2136,8 @@
     const motionOk = !window.matchMedia || window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
     const supportsCssScroll = typeof CSS !== "undefined" && typeof CSS.supports === "function"
       && CSS.supports("(animation-timeline: scroll()) and (animation-range: 0% 100%)");
-    const supportsCssView = typeof CSS !== "undefined" && typeof CSS.supports === "function"
-      && CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
 
-    if (!supportsCssView && motionOk && typeof IntersectionObserver !== "undefined") {
+    if (motionOk && typeof IntersectionObserver !== "undefined") {
       document.documentElement.classList.add("has-reveal-io");
       revealObserver = new IntersectionObserver(
         (entries) => {
@@ -2043,7 +2148,7 @@
             }
           });
         },
-        { rootMargin: "0px 0px -30px 0px", threshold: 0.06 }
+        { rootMargin: "0px 0px -48px 0px", threshold: 0.08 }
       );
       observeScrollReveals();
     }
