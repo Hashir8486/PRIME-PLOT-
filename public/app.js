@@ -160,7 +160,13 @@
     if (tabId === "tab-map" && map) {
       setTimeout(() => map.invalidateSize(), 60);
     }
-    Object.values(charts).forEach((ch) => ch && ch.resize());
+    Object.values(charts).forEach((ch) => {
+      if (ch) {
+        try {
+          ch.resize();
+        } catch (_) {}
+      }
+    });
   }
 
   function setupTabs() {
@@ -379,6 +385,15 @@
     });
   }
 
+  function syncSidebarPillStates() {
+    document.querySelectorAll("#zone-filters [data-zone]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(state.selectedZones.has(btn.dataset.zone)));
+    });
+    document.querySelectorAll("#cluster-filters [data-cl]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(state.selectedClusters.has(Number(btn.dataset.cl))));
+    });
+  }
+
   function updateSidebarControls() {
     const zones = Array.from(new Set(state.data.localities.map((l) => l.zone))).sort();
     if (state.selectedZones.size === 0) zones.forEach((z) => state.selectedZones.add(z));
@@ -396,10 +411,16 @@
     zoneWrap.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const z = btn.dataset.zone;
-        if (state.selectedZones.has(z) && state.selectedZones.size > 1) {
+        if (state.selectedZones.has(z)) {
+          if (state.selectedZones.size <= 1) {
+            showToast("Keep at least 1 geographic zone selected");
+            return;
+          }
           state.selectedZones.delete(z);
+          showToast(`Hidden ${z} (${state.selectedZones.size} zones active)`);
         } else {
           state.selectedZones.add(z);
+          showToast(`Showing ${z} (${state.selectedZones.size} zones active)`);
         }
         renderAll();
       });
@@ -431,10 +452,16 @@
     wrap.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const cl = Number(btn.dataset.cl);
-        if (state.selectedClusters.has(cl) && state.selectedClusters.size > 1) {
+        if (state.selectedClusters.has(cl)) {
+          if (state.selectedClusters.size <= 1) {
+            showToast("Keep at least 1 cluster selected");
+            return;
+          }
           state.selectedClusters.delete(cl);
+          showToast(`Hidden Cluster ${cl} (${state.selectedClusters.size} clusters active)`);
         } else {
           state.selectedClusters.add(cl);
+          showToast(`Showing Cluster ${cl} (${state.selectedClusters.size} clusters active)`);
         }
         renderAll();
       });
@@ -588,7 +615,7 @@
 
     filtered.forEach((row) => {
       let col = palette[row.cluster % palette.length];
-      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#38BDF8";
+      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#F5A65B";
       else if (state.colorBy === "readiness") {
         col = row.readiness >= 75 ? "#34D399" : row.readiness >= 50 ? "#F59E0B" : "#F43F5E";
       }
@@ -733,7 +760,7 @@
       const marker = markerByName.get(row.name);
       if (!marker) return;
       let col = palette[row.cluster % palette.length];
-      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#38BDF8";
+      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#F5A65B";
       else if (state.colorBy === "readiness") {
         col = row.readiness >= 75 ? "#34D399" : row.readiness >= 50 ? "#F59E0B" : "#F43F5E";
       }
@@ -763,9 +790,10 @@
     });
 
     const tbody = document.getElementById("explorer-tbody");
-    tbody.innerHTML = sorted
-      .map(
-        (r) => `
+    tbody.innerHTML = sorted.length
+      ? sorted
+          .map(
+            (r) => `
         <tr>
           <th scope="row"><button type="button" class="link-btn" data-inspect-locality="${escapeHtml(r.name)}">${escapeHtml(r.name)}</button></th>
           <td>${escapeHtml(r.zone)}</td>
@@ -785,8 +813,9 @@
           ${showSafety ? `<td>${r.safetyIndex !== null ? r.safetyIndex.toFixed(1) : "—"}</td>` : ""}
         </tr>
       `
-      )
-      .join("");
+          )
+          .join("")
+      : `<tr><td colspan="${showSafety ? 11 : 10}">No neighborhoods match the active Zone + Cluster filters.</td></tr>`;
 
     tbody.querySelectorAll("[data-inspect-locality]").forEach((btn) => {
       btn.addEventListener("click", () => openLocalityDialog(btn.dataset.inspectLocality));
@@ -901,10 +930,11 @@
     const medals = ["🥇 #1 Top Match", "🥈 #2 Runner-Up", "🥉 #3 Strong Contender"];
 
     const podiumEl = document.getElementById("podium-grid");
-    podiumEl.innerHTML = ranked
-      .slice(0, 3)
-      .map(
-        (r, i) => `
+    podiumEl.innerHTML = ranked.length
+      ? ranked
+          .slice(0, 3)
+          .map(
+            (r, i) => `
         <article class="podium-card">
           <div class="podium-rank">${medals[i]}</div>
           <div class="podium-name">${escapeHtml(r.name)}</div>
@@ -920,8 +950,9 @@
           </div>
         </article>
       `
-      )
-      .join("");
+          )
+          .join("")
+      : `<article class="podium-card"><div class="podium-rank">No Match</div><p class="cluster-meta">No neighborhoods match the active Zone + Cluster filters in the sidebar.</p></article>`;
 
     podiumEl.querySelectorAll("[data-podium-inspect]").forEach((btn) => {
       btn.addEventListener("click", () => openLocalityDialog(btn.dataset.podiumInspect));
@@ -1506,6 +1537,8 @@
     document.getElementById("reset-filters-btn").addEventListener("click", () => {
       state.radius = state.data.meta.default_radius;
       state.k = state.data.meta.default_k;
+      state.colorBy = "cluster";
+      state.showWards = true;
       state.focusedCluster = null;
       state.selectedZones = new Set(state.data.localities.map((l) => l.zone));
       state.selectedClusters = new Set(getClusterSlice().profiles.map((p) => p.cluster));
@@ -1513,6 +1546,8 @@
       document.getElementById("radius-value").textContent = `${state.radius.toLocaleString()} m`;
       document.getElementById("k-slider").value = String(state.k);
       document.getElementById("k-value").textContent = String(state.k);
+      document.getElementById("color-by-select").value = "cluster";
+      document.getElementById("wards-toggle").checked = true;
       syncRadiusChips();
       updateSidebarControls();
       renderAll();
@@ -1541,6 +1576,7 @@
   }
 
   function renderAll() {
+    syncSidebarPillStates();
     const merged = getMergedLocalities();
     const filtered = getFilteredLocalities(merged);
     renderHeroAndKpis(merged, filtered);
@@ -1548,6 +1584,15 @@
     renderFinder(filtered);
     renderCompareAndVenues(merged, filtered);
     renderAnalytics(merged);
+  }
+
+  function isPopoverOpen(el) {
+    if (!el || !el.hasAttribute("popover")) return false;
+    try {
+      return el.matches(":popover-open");
+    } catch (_) {
+      return false;
+    }
   }
 
   function setupNavbar() {
@@ -1568,7 +1613,7 @@
       if (!force && !isCurrentlyWide && currentWidth <= lastHeaderWidth) return;
       lastHeaderWidth = currentWidth;
 
-      const wasOpen = menu.hasAttribute("popover") && menu.matches(":popover-open");
+      const wasOpen = isPopoverOpen(menu);
       header.classList.add("is-measuring", "is-wide");
       menu.removeAttribute("popover");
 
@@ -1599,7 +1644,7 @@
       link.addEventListener("click", (e) => {
         e.preventDefault();
         activateTabById(link.dataset.navTab);
-        if (menu.hasAttribute("popover") && menu.matches(":popover-open") && typeof menu.hidePopover === "function") {
+        if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
           menu.hidePopover();
         }
         const shell = document.querySelector(".tabs-shell");
