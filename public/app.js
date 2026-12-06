@@ -63,13 +63,13 @@
   function themePalette() {
     const dark = state.theme === "dark";
     return {
-      text: dark ? "#FDF7F2" : "#2A1410",
-      muted: dark ? "#DFC7BF" : "#6C443B",
-      grid: dark ? "rgba(245, 168, 124, 0.16)" : "rgba(194, 75, 45, 0.12)",
-      primary: dark ? "#F5A65B" : "#C24B2D",
-      secondary: dark ? "#E87A64" : "#D97706",
-      accent: dark ? "#8E9BE2" : "#465896",
-      rose: dark ? "#F28482" : "#B84A62",
+      text: dark ? "#FFFFFF" : "#0F172A",
+      muted: dark ? "#9CA3AF" : "#475569",
+      grid: dark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.10)",
+      primary: dark ? "#FF7A1A" : "#EA580C",
+      secondary: dark ? "#FB923C" : "#F97316",
+      accent: dark ? "#60A5FA" : "#2563EB",
+      rose: dark ? "#F43F5E" : "#E11D48",
     };
   }
 
@@ -197,7 +197,7 @@
 
     if (state.wards && state.wards.features) {
       wardsLayer = L.geoJSON(state.wards, {
-        style: { color: "#F5A65B", weight: 1, opacity: 0.5, fillOpacity: 0.05 },
+        style: { color: "#F97316", weight: 1, opacity: 0.48, fillOpacity: 0.04 },
       });
       if (state.showWards) wardsLayer.addTo(map);
     }
@@ -370,6 +370,10 @@
 
     document.querySelectorAll("[data-open-about]").forEach((trigger) => {
       trigger.addEventListener("click", () => {
+        const menu = document.getElementById("site-menu");
+        if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
+          menu.hidePopover();
+        }
         if (aboutDialog && !aboutDialog.open) aboutDialog.showModal();
       });
     });
@@ -472,10 +476,9 @@
     const rSlice = getRadiusSlice();
     const cSlice = getClusterSlice();
     document.getElementById("hero-summary").innerHTML =
-      `<strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Interactive urban intelligence across ` +
-      `<strong>${state.data.localities.length} Jaipur localities</strong> and ` +
-      `<strong>${state.data.meta.total_pois.toLocaleString()} OpenStreetMap POIs</strong>. ` +
-      `Click any map marker, cluster card, or locality row to inspect live metrics.`;
+      `Geospatial clustering, Haversine POI catchment scoring and 5-pillar livability intelligence across ` +
+      `<strong>${state.data.localities.length} Jaipur localities</strong> &amp; ` +
+      `<strong>${state.data.meta.total_pois.toLocaleString()} OpenStreetMap POIs</strong> — precision urban analysis, delivered end to end.`;
 
     const visibleMatched = filtered.reduce((acc, row) => acc + row.total_pois, 0);
     const topLeader = [...merged].sort((a, b) => b.readiness - a.readiness)[0];
@@ -487,8 +490,8 @@
             <div class="kpi-label">Visible Localities</div>
             <div class="kpi-value">${filtered.length} / ${merged.length}</div>
           </div>
-          <span class="ios-icon ios-icon--lg ios-icon--gold" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span class="kpi-icon-ring" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
           </span>
         </div>
         <div class="kpi-sub">Across ${state.selectedZones.size} Jaipur zones</div>
@@ -499,8 +502,8 @@
             <div class="kpi-label">Matched POIs (${state.radius.toLocaleString()}m)</div>
             <div class="kpi-value">${visibleMatched.toLocaleString()}</div>
           </div>
-          <span class="ios-icon ios-icon--lg ios-icon--coral" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span class="kpi-icon-ring kpi-icon-ring--emerald" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
           </span>
         </div>
         <div class="kpi-sub">${rSlice.unique_categories} OSM venue categories</div>
@@ -511,8 +514,8 @@
             <div class="kpi-label">Clustering Quality</div>
             <div class="kpi-value">K = ${state.k}</div>
           </div>
-          <span class="ios-icon ios-icon--lg ios-icon--indigo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"></circle><circle cx="17" cy="8" r="3"></circle><circle cx="12" cy="17" r="3"></circle><line x1="9.5" y1="9.5" x2="11" y2="14.5"></line><line x1="14.5" y1="9.5" x2="13" y2="14.5"></line></svg>
+          <span class="kpi-icon-ring kpi-icon-ring--blue" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"></circle><circle cx="17" cy="8" r="3"></circle><circle cx="12" cy="17" r="3"></circle><line x1="9.5" y1="9.5" x2="11" y2="14.5"></line><line x1="14.5" y1="9.5" x2="13" y2="14.5"></line></svg>
           </span>
         </div>
         <div class="kpi-sub">Silhouette: ${cSlice.silhouette.toFixed(3)}</div>
@@ -523,8 +526,8 @@
             <div class="kpi-label">Highest Readiness</div>
             <div class="kpi-value">${escapeHtml(topLeader.name)}</div>
           </div>
-          <span class="ios-icon ios-icon--lg ios-icon--rose" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <span class="kpi-icon-ring kpi-icon-ring--rose" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
           </span>
         </div>
         <div class="kpi-sub">Score ${topLeader.readiness}/100 (${topLeader.total_pois} POIs)</div>
@@ -591,7 +594,10 @@
         <div class="venue-chip-list">${top3Html}</div>
       </div>
       <div class="spotlight-actions">
-        <button type="button" id="spot-inspect-btn" class="btn-primary btn-sm">🔍 Full Profile</button>
+        <button type="button" id="spot-inspect-btn" class="btn-primary btn-sm">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Full Profile</span>
+        </button>
         <button type="button" id="spot-compare-btn" class="btn-outline btn-sm">${inCmp ? "✓ In Compare" : "+ Compare"}</button>
       </div>
     `;
@@ -641,7 +647,7 @@
           <strong>Cluster:</strong> ${row.cluster} | <strong>Readiness:</strong> ${row.readiness}/100<br>
           <strong>Matched POIs:</strong> ${row.total_pois}<br>
           <strong>Top 3:</strong> ${row.top_10_venues.slice(0, 3).map(escapeHtml).join(", ")}<br>
-          <button type="button" data-popup-inspect="${escapeHtml(row.name)}" style="margin-top:6px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:linear-gradient(180deg,#FFC67F,#EA8B3B);color:#210F07;font-weight:700;cursor:pointer;">Inspect Full Profile</button>
+          <button type="button" data-popup-inspect="${escapeHtml(row.name)}" style="margin-top:6px;padding:5px 10px;border-radius:8px;border:0;background:linear-gradient(135deg,#FF731D,#EA580C);color:#FFFFFF;font-weight:700;cursor:pointer;">Inspect Full Profile</button>
         </div>
       `;
       marker.bindPopup(popupHtml);
@@ -704,7 +710,10 @@
               <strong>Areas:</strong> ${escapeHtml(p.neighborhoods.join(", "))}
             </div>
             <div class="card-action-row">
-              <button type="button" class="btn-outline btn-sm" data-focus-cl="${p.cluster}">📍 Focus on Map</button>
+              <button type="button" class="btn-outline btn-sm" data-focus-cl="${p.cluster}">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>Focus on Map</span>
+              </button>
               <button type="button" class="btn-outline btn-sm" data-filter-cl="${p.cluster}">Filter Only #${p.cluster}</button>
             </div>
           </article>
@@ -945,8 +954,14 @@
             <strong>POIs:</strong> ${r.total_pois} | <strong>Parks:</strong> ${r.pillars["Green & Fitness"] || 0} | <strong>Health:</strong> ${r.pillars.Healthcare || 0}
           </div>
           <div class="card-action-row">
-            <button type="button" class="btn-outline btn-sm" data-podium-inspect="${escapeHtml(r.name)}">🔍 Profile</button>
-            <button type="button" class="btn-outline btn-sm" data-podium-fly="${escapeHtml(r.name)}">📍 Map</button>
+            <button type="button" class="btn-outline btn-sm" data-podium-inspect="${escapeHtml(r.name)}">
+              <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <span>Profile</span>
+            </button>
+            <button type="button" class="btn-outline btn-sm" data-podium-fly="${escapeHtml(r.name)}">
+              <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>Map</span>
+            </button>
           </div>
         </article>
       `
@@ -1460,8 +1475,8 @@
     const isDark = theme === "dark";
     btn.setAttribute("aria-pressed", String(isDark));
     btn.title = isDark
-      ? "Theme Appearance: Sandstone Dusk (switch to Rose Daylight)"
-      : "Theme Appearance: Rose Daylight (switch to Sandstone Dusk)";
+      ? "Theme Appearance: Obsidian Orange (switch to Clean Daylight)"
+      : "Theme Appearance: Clean Daylight (switch to Obsidian Orange)";
   }
 
   function applyTheme(theme, { persist = false, render = true } = {}) {
@@ -1486,7 +1501,7 @@
       btn.addEventListener("click", () => {
         const next = state.theme === "dark" ? "light" : "dark";
         applyTheme(next, { persist: true, render: true });
-        showToast(`Theme set to ${next === "dark" ? "Sandstone Dusk" : "Rose Daylight"}`);
+        showToast(`Theme set to ${next === "dark" ? "Obsidian Orange" : "Clean Daylight"}`);
       });
     }
     window.addEventListener("storage", (e) => {
@@ -1640,17 +1655,27 @@
     if (themeToggle) ro.observe(themeToggle);
     updateNavLayout(true);
 
+    function navigateToTab(tabId) {
+      activateTabById(tabId);
+      if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
+        menu.hidePopover();
+      }
+      const shell = document.querySelector(".tabs-shell");
+      if (shell) shell.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     menu.querySelectorAll("a[data-nav-tab]").forEach((link) => {
       link.addEventListener("click", (e) => {
         e.preventDefault();
-        activateTabById(link.dataset.navTab);
-        if (isPopoverOpen(menu) && typeof menu.hidePopover === "function") {
-          menu.hidePopover();
-        }
-        const shell = document.querySelector(".tabs-shell");
-        if (shell) shell.scrollIntoView({ behavior: "smooth", block: "start" });
+        navigateToTab(link.dataset.navTab);
       });
     });
+
+    const navCta = document.getElementById("nav-cta-btn");
+    if (navCta) navCta.addEventListener("click", () => navigateToTab("tab-finder"));
+
+    const heroExplore = document.getElementById("hero-explore-btn");
+    if (heroExplore) heroExplore.addEventListener("click", () => navigateToTab("tab-map"));
   }
 
   async function boot() {

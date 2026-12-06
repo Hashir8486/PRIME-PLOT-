@@ -35,14 +35,22 @@
         aria-haspopup="dialog"
         title="About PRIME PLOT &amp; Developers"
       >
-        <span class="ios-icon ios-icon--gold" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 20h16"></path>
-            <path d="M6 20V11l3-3V5l3-2 3 2v3l3 3v9"></path>
-            <path d="M10 20v-4a2 2 0 0 1 4 0v4"></path>
-          </svg>
-        </span>
-        <span>PRIME PLOT</span>
+        <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="40" height="26">
+          <defs>
+            <linearGradient id="ppLeftGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E11D48" />
+              <stop offset="100%" stop-color="#F97316" />
+            </linearGradient>
+            <linearGradient id="ppRightGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FDE047" />
+              <stop offset="100%" stop-color="#FB923C" />
+            </linearGradient>
+          </defs>
+          <rect x="0.5" y="1.5" width="22" height="25" rx="4" fill="url(#ppLeftGrad)" />
+          <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="#FFF7ED" />
+          <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="url(#ppRightGrad)" />
+        </svg>
+        <span class="brand-wordmark">PRIME PLOT</span>
         <span class="nav-tag">Jaipur</span>
       </button>
 
@@ -56,7 +64,7 @@
             popovertargetaction="toggle"
             aria-controls="site-menu"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <line x1="3" y1="12" x2="21" y2="12"></line>
               <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -65,46 +73,12 @@
           </button>
 
           <ul id="site-menu" class="site-menu" popover="auto">
-            <li>
-              <a href="#panel-map" data-nav-tab="tab-map" aria-current="page">
-                <span class="ios-icon ios-icon--xs ios-icon--gold" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
-                </span>
-                <span>Cluster Map</span>
-              </a>
-            </li>
-            <li>
-              <a href="#panel-finder" data-nav-tab="tab-finder">
-                <span class="ios-icon ios-icon--xs ios-icon--coral" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-                </span>
-                <span>Relocation Finder</span>
-              </a>
-            </li>
-            <li>
-              <a href="#panel-compare" data-nav-tab="tab-compare">
-                <span class="ios-icon ios-icon--xs ios-icon--indigo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M3 14h4l-2-7z"></path><path d="M17 14h4l-2-7z"></path></svg>
-                </span>
-                <span>Compare &amp; Venues</span>
-              </a>
-            </li>
-            <li>
-              <a href="#panel-analytics" data-nav-tab="tab-analytics">
-                <span class="ios-icon ios-icon--xs ios-icon--rose" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                </span>
-                <span>Zone Analytics</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/Hashir8486/PRIME-PLOT-" target="_blank" rel="noopener noreferrer">
-                <span class="ios-icon ios-icon--xs ios-icon--slate" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5a5.4 5.4 0 0 0-1-3.8 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C5.3 1.4 4.1 1.8 4.1 1.8a5 5 0 0 0-.1 3.8A5.4 5.4 0 0 0 3 9.4c0 3.5 3 5.5 6 5.5-.4.5-.7 1.1-.8 1.9v4"></path></svg>
-                </span>
-                <span>GitHub ↗</span>
-              </a>
-            </li>
+            <li><a href="#panel-map" data-nav-tab="tab-map" aria-current="page">Cluster Map</a></li>
+            <li><a href="#panel-finder" data-nav-tab="tab-finder">Relocation Finder</a></li>
+            <li><a href="#panel-compare" data-nav-tab="tab-compare">Compare &amp; Venues</a></li>
+            <li><a href="#panel-analytics" data-nav-tab="tab-analytics">Zone Analytics</a></li>
+            <li><button type="button" class="nav-about-btn" data-open-about aria-haspopup="dialog">About</button></li>
+            <li><a href="https://github.com/Hashir8486/PRIME-PLOT-" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
           </ul>
         </nav>
 
@@ -113,34 +87,36 @@
           class="theme-toggle"
           id="theme-toggle"
           aria-pressed="true"
-          title="Theme Appearance: Sandstone Dusk (switch to Rose Daylight)"
+          title="Theme Appearance: Obsidian Orange (switch to Clean Daylight)"
         >
           <span class="theme-option theme-option-dark">
-            <span class="ios-icon ios-icon--xs ios-icon--indigo" aria-hidden="true">
-              <svg class="theme-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </span>
-            <span class="theme-label">Sandstone Dusk</span>
-            <span class="visually-hidden"> — Theme Appearance, switch to Rose Daylight</span>
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <line x1="12" y1="2" x2="12" y2="4"></line>
+              <line x1="12" y1="20" x2="12" y2="22"></line>
+              <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+              <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+              <line x1="2" y1="12" x2="4" y2="12"></line>
+              <line x1="20" y1="12" x2="22" y2="12"></line>
+              <line x1="6.34" y1="17.66" x2="4.93" y2="19.07"></line>
+              <line x1="19.07" y1="4.93" x2="17.66" y2="6.34"></line>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
           </span>
           <span class="theme-option theme-option-light">
-            <span class="ios-icon ios-icon--xs ios-icon--gold" aria-hidden="true">
-              <svg class="theme-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"></circle>
-                <line x1="12" y1="2" x2="12" y2="4"></line>
-                <line x1="12" y1="20" x2="12" y2="22"></line>
-                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
-                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
-                <line x1="2" y1="12" x2="4" y2="12"></line>
-                <line x1="20" y1="12" x2="22" y2="12"></line>
-                <line x1="6.34" y1="17.66" x2="4.93" y2="19.07"></line>
-                <line x1="19.07" y1="4.93" x2="17.66" y2="6.34"></line>
-              </svg>
-            </span>
-            <span class="theme-label">Rose Daylight</span>
-            <span class="visually-hidden"> — Theme Appearance, switch to Sandstone Dusk</span>
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
           </span>
+        </button>
+
+        <button type="button" id="nav-cta-btn" class="btn-nav-cta">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span>Relocation Finder</span>
         </button>
       </div>
     </div>
@@ -157,13 +133,11 @@
             aria-haspopup="dialog"
             title="About PRIME PLOT &amp; Developers"
           >
-            <span class="ios-icon ios-icon--md ios-icon--coral" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 20h16"></path>
-                <path d="M6 20V11l3-3V5l3-2 3 2v3l3 3v9"></path>
-                <path d="M10 20v-4a2 2 0 0 1 4 0v4"></path>
-              </svg>
-            </span>
+            <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="34" height="22">
+              <rect x="0.5" y="1.5" width="22" height="25" rx="4" fill="#EA580C" />
+              <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="#FFFFFF" />
+              <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="#FB923C" />
+            </svg>
             <span>PRIME PLOT</span>
           </button>
           <span class="live-badge">LIVE</span>
@@ -219,34 +193,80 @@
         <div id="cluster-filters" class="pill-filter-group"></div>
       </fieldset>
 
-      <button type="button" id="reset-filters-btn" class="btn-outline btn-sm">↺ Reset All Filters</button>
+      <button type="button" id="reset-filters-btn" class="btn-outline btn-sm">
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        <span>Reset All Filters</span>
+      </button>
 
       <p class="sidebar-footer">Data: OpenStreetMap Overpass POIs, Nominatim &amp; DataMeet JMC Wards</p>
     </aside>
 
     <main id="main-content" class="main-area" tabindex="-1">
       <header class="hero-banner">
-        <div class="hero-top">
+        <div class="hero-grid">
           <div class="hero-copy">
-            <h1>
+            <button
+              type="button"
+              class="hero-status-pill"
+              data-open-about
+              aria-haspopup="dialog"
+              title="About PRIME PLOT &amp; Developers"
+            >
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Jaipur Urban Intelligence · K-Means &amp; OpenStreetMap POIs</span>
+            </button>
+
+            <h1 class="hero-display">
               <button
                 type="button"
                 class="hero-brand-trigger"
                 data-open-about
                 aria-haspopup="dialog"
                 title="About PRIME PLOT &amp; Developers"
-              >PRIME PLOT</button>
+              >
+                <span class="hero-accent-line">PRIME PLOT</span>
+                <span class="hero-white-line">Smart Neighborhood<br>Explorer</span>
+              </button>
             </h1>
-            <p id="hero-summary">
-              <strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Loading Jaipur urban intelligence...
+
+            <p id="hero-summary" class="hero-subtitle">
+              Geospatial clustering, Haversine POI catchment scoring and 5-pillar livability intelligence across Jaipur — precision urban analysis, delivered end to end.
             </p>
+
+            <div class="hero-cta-row">
+              <button type="button" id="hero-explore-btn" class="btn-primary btn-hero">
+                <span>Explore Cluster Map</span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+              <button type="button" class="btn-hero-secondary" data-open-about aria-haspopup="dialog">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>About &amp; Developers</span>
+              </button>
+            </div>
           </div>
-          <form id="quick-jump-form" class="quick-jump" role="search" aria-label="Jump to a Jaipur locality">
-            <label for="quick-jump-input" class="visually-hidden">Search and jump to a Jaipur locality</label>
-            <input id="quick-jump-input" list="jaipur-locality-list" type="search" class="jump-input" placeholder="Quick jump (e.g. Vaishali Nagar)..." autocomplete="off">
-            <datalist id="jaipur-locality-list"></datalist>
-            <button type="submit" class="btn-primary">Locate</button>
-          </form>
+
+          <div class="hero-visual-col">
+            <svg class="hero-globe-svg" aria-hidden="true" viewBox="0 0 240 240" width="230" height="230" fill="none">
+              <circle cx="120" cy="120" r="102" stroke="rgba(148,163,184,0.20)" stroke-width="1" />
+              <circle cx="120" cy="120" r="78" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="3 4" />
+              <ellipse cx="120" cy="120" rx="102" ry="38" stroke="rgba(148,163,184,0.18)" stroke-width="1" />
+              <ellipse cx="120" cy="120" rx="102" ry="70" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+              <ellipse cx="120" cy="120" rx="46" ry="102" stroke="rgba(148,163,184,0.18)" stroke-width="1" />
+              <ellipse cx="120" cy="120" rx="78" ry="102" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+              <line x1="18" y1="120" x2="222" y2="120" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
+              <line x1="120" y1="18" x2="120" y2="222" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
+              <circle cx="72" cy="84" r="4" fill="#F97316" opacity="0.85" />
+              <circle cx="164" cy="108" r="3.5" fill="#60A5FA" opacity="0.85" />
+              <circle cx="132" cy="158" r="3" fill="#FB923C" opacity="0.8" />
+            </svg>
+
+            <form id="quick-jump-form" class="quick-jump" role="search" aria-label="Jump to a Jaipur locality">
+              <label for="quick-jump-input" class="visually-hidden">Search and jump to a Jaipur locality</label>
+              <input id="quick-jump-input" list="jaipur-locality-list" type="search" class="jump-input" placeholder="Quick jump (e.g. Vaishali Nagar)..." autocomplete="off">
+              <datalist id="jaipur-locality-list"></datalist>
+              <button type="submit" class="btn-primary">Locate</button>
+            </form>
+          </div>
         </div>
       </header>
 
@@ -255,27 +275,19 @@
       <div class="tabs-shell">
         <div class="tablist" role="tablist" aria-label="PRIME PLOT Views">
           <button type="button" role="tab" id="tab-map" aria-selected="true" tabindex="0">
-            <span class="ios-icon ios-icon--sm ios-icon--gold" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
-            </span>
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
             <span>Interactive Cluster Map</span>
           </button>
           <button type="button" role="tab" id="tab-finder" aria-selected="false" tabindex="-1">
-            <span class="ios-icon ios-icon--sm ios-icon--coral" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-            </span>
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
             <span>Relocation Finder</span>
           </button>
           <button type="button" role="tab" id="tab-compare" aria-selected="false" tabindex="-1">
-            <span class="ios-icon ios-icon--sm ios-icon--indigo" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M3 14h4l-2-7z"></path><path d="M17 14h4l-2-7z"></path></svg>
-            </span>
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M3 14h4l-2-7z"></path><path d="M17 14h4l-2-7z"></path></svg>
             <span>Compare &amp; Top-10 Venues</span>
           </button>
           <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">
-            <span class="ios-icon ios-icon--sm ios-icon--rose" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-            </span>
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
             <span>Zone Analytics &amp; Crime CSV</span>
           </button>
         </div>
@@ -287,7 +299,10 @@
               <div class="map-frame-wrap">
                 <div id="jaipur-map" class="map-canvas" role="region" aria-label="Interactive Jaipur Neighborhood Cluster Map"></div>
                 <div id="map-legend" class="map-legend" aria-live="polite"></div>
-                <button type="button" id="reset-zoom-btn" class="map-reset-btn" title="Fit all visible localities">⌖ Reset View</button>
+                <button type="button" id="reset-zoom-btn" class="map-reset-btn" title="Fit all visible localities">
+                  <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h3m12 0h3M12 3v3m0 12v3"></path></svg>
+                  <span>Reset View</span>
+                </button>
               </div>
 
               <aside id="map-spotlight" class="spotlight-card" aria-label="Selected Locality Spotlight"></aside>
@@ -339,32 +354,27 @@
                 <h2 class="section-heading">Tune Your Jaipur Lifestyle Priorities</h2>
                 <p class="section-desc">Adjust importance weights (0–10) or pick a preset profile to rank Jaipur neighborhoods live.</p>
               </div>
-              <button type="button" id="export-shortlist-btn" class="btn-outline">⬇️ Export Ranked CSV</button>
+              <button type="button" id="export-shortlist-btn" class="btn-outline">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Export Ranked CSV</span>
+              </button>
             </div>
 
             <div class="preset-row" role="group" aria-label="Relocation Presets">
               <button type="button" class="btn-outline preset-btn" data-preset="family">
-                <span class="ios-icon ios-icon--xs ios-icon--coral" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
-                </span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
                 <span>Family with Kids</span>
               </button>
               <button type="button" class="btn-outline preset-btn" data-preset="pro">
-                <span class="ios-icon ios-icon--xs ios-icon--indigo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>
-                </span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>
                 <span>Young Professional</span>
               </button>
               <button type="button" class="btn-outline preset-btn" data-preset="peaceful">
-                <span class="ios-icon ios-icon--xs ios-icon--mint" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path></svg>
-                </span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path></svg>
                 <span>Peaceful &amp; Healthcare</span>
               </button>
               <button type="button" class="btn-outline preset-btn is-active" data-preset="balanced">
-                <span class="ios-icon ios-icon--xs ios-icon--gold" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon></svg>
-                </span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon></svg>
                 <span>Balanced All-Rounder</span>
               </button>
             </div>
@@ -503,11 +513,18 @@
 
             <div class="csv-controls">
               <label class="btn-primary file-btn">
-                <span>📂 Upload Crime CSV</span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span>Upload Crime CSV</span>
                 <input id="crime-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
               </label>
-              <button type="button" id="download-template-btn" class="btn-outline">⬇️ Download CSV Template</button>
-              <button type="button" id="load-sample-crime-btn" class="btn-outline">🧪 Load Illustrative Sample Data</button>
+              <button type="button" id="download-template-btn" class="btn-outline">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download CSV Template</span>
+              </button>
+              <button type="button" id="load-sample-crime-btn" class="btn-outline">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"></path></svg>
+                <span>Load Illustrative Sample Data</span>
+              </button>
               <button type="button" id="clear-crime-btn" class="btn-outline" hidden>✕ Clear Crime Data</button>
             </div>
 
@@ -555,8 +572,11 @@
       </div>
       <div id="dlg-body" class="dialog-body"></div>
       <div class="dialog-actions">
-        <button type="button" id="dlg-fly-btn" class="btn-primary">📍 Fly to on Map</button>
-        <button type="button" id="dlg-compare-btn" class="btn-outline">⚖️ Toggle Compare</button>
+        <button type="button" id="dlg-fly-btn" class="btn-primary">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Fly to on Map</span>
+        </button>
+        <button type="button" id="dlg-compare-btn" class="btn-outline">Toggle Compare</button>
         <form method="dialog">
           <button type="submit" class="btn-outline">Close</button>
         </form>
@@ -569,13 +589,11 @@
     <div class="dialog-shell">
       <div class="dialog-header">
         <div class="about-brand-head">
-          <span class="ios-icon ios-icon--lg ios-icon--gold" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 20h16"></path>
-              <path d="M6 20V11l3-3V5l3-2 3 2v3l3 3v9"></path>
-              <path d="M10 20v-4a2 2 0 0 1 4 0v4"></path>
-            </svg>
-          </span>
+          <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="44" height="28">
+            <rect x="0.5" y="1.5" width="22" height="25" rx="4" fill="#EA580C" />
+            <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="#FFFFFF" />
+            <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="#FB923C" />
+          </svg>
           <div>
             <h1 id="about-dlg-title" class="dialog-title">PRIME PLOT</h1>
             <p class="dialog-sub">Jaipur Neighborhood Clustering &amp; Livability Explorer</p>
@@ -602,11 +620,11 @@
           <div class="spotlight-eyebrow">Project Developers</div>
           <div class="about-devs-row">
             <div class="dev-pill">
-              <span class="ios-icon ios-icon--sm ios-icon--coral" aria-hidden="true">H</span>
+              <span class="dev-badge" aria-hidden="true">H</span>
               <strong>HASHIR</strong>
             </div>
             <div class="dev-pill">
-              <span class="ios-icon ios-icon--sm ios-icon--indigo" aria-hidden="true">P</span>
+              <span class="dev-badge" aria-hidden="true">P</span>
               <strong>PEEYUSH</strong>
             </div>
           </div>
