@@ -63,13 +63,13 @@
   function themePalette() {
     const dark = state.theme === "dark";
     return {
-      text: dark ? "#F1F5F9" : "#0F172A",
-      muted: dark ? "#94A3B8" : "#475569",
-      grid: dark ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.08)",
-      primary: dark ? "#22D3EE" : "#0284C7",
-      secondary: dark ? "#34D399" : "#059669",
-      accent: dark ? "#A78BFA" : "#7C3AED",
-      rose: dark ? "#38BDF8" : "#0891B2",
+      text: dark ? "#FDF7F2" : "#2A1410",
+      muted: dark ? "#DFC7BF" : "#6C443B",
+      grid: dark ? "rgba(245, 168, 124, 0.16)" : "rgba(194, 75, 45, 0.12)",
+      primary: dark ? "#F5A65B" : "#C24B2D",
+      secondary: dark ? "#E87A64" : "#D97706",
+      accent: dark ? "#8E9BE2" : "#465896",
+      rose: dark ? "#F28482" : "#B84A62",
     };
   }
 
@@ -191,7 +191,7 @@
 
     if (state.wards && state.wards.features) {
       wardsLayer = L.geoJSON(state.wards, {
-        style: { color: "#38BDF8", weight: 1, opacity: 0.45, fillOpacity: 0.04 },
+        style: { color: "#F5A65B", weight: 1, opacity: 0.5, fillOpacity: 0.05 },
       });
       if (state.showWards) wardsLayer.addTo(map);
     }
@@ -444,23 +444,51 @@
 
     document.getElementById("kpi-grid").innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Visible Localities</div>
-        <div class="kpi-value">${filtered.length} / ${merged.length}</div>
+        <div class="kpi-head">
+          <div>
+            <div class="kpi-label">Visible Localities</div>
+            <div class="kpi-value">${filtered.length} / ${merged.length}</div>
+          </div>
+          <span class="ios-icon ios-icon--lg ios-icon--gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+        </div>
         <div class="kpi-sub">Across ${state.selectedZones.size} Jaipur zones</div>
       </div>
       <div class="kpi-card teal">
-        <div class="kpi-label">Matched POIs (${state.radius.toLocaleString()}m)</div>
-        <div class="kpi-value">${visibleMatched.toLocaleString()}</div>
+        <div class="kpi-head">
+          <div>
+            <div class="kpi-label">Matched POIs (${state.radius.toLocaleString()}m)</div>
+            <div class="kpi-value">${visibleMatched.toLocaleString()}</div>
+          </div>
+          <span class="ios-icon ios-icon--lg ios-icon--coral" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          </span>
+        </div>
         <div class="kpi-sub">${rSlice.unique_categories} OSM venue categories</div>
       </div>
       <div class="kpi-card gold">
-        <div class="kpi-label">Clustering Quality</div>
-        <div class="kpi-value">K = ${state.k}</div>
+        <div class="kpi-head">
+          <div>
+            <div class="kpi-label">Clustering Quality</div>
+            <div class="kpi-value">K = ${state.k}</div>
+          </div>
+          <span class="ios-icon ios-icon--lg ios-icon--indigo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"></circle><circle cx="17" cy="8" r="3"></circle><circle cx="12" cy="17" r="3"></circle><line x1="9.5" y1="9.5" x2="11" y2="14.5"></line><line x1="14.5" y1="9.5" x2="13" y2="14.5"></line></svg>
+          </span>
+        </div>
         <div class="kpi-sub">Silhouette: ${cSlice.silhouette.toFixed(3)}</div>
       </div>
       <div class="kpi-card rose">
-        <div class="kpi-label">Highest Readiness</div>
-        <div class="kpi-value">${escapeHtml(topLeader.name)}</div>
+        <div class="kpi-head">
+          <div>
+            <div class="kpi-label">Highest Readiness</div>
+            <div class="kpi-value">${escapeHtml(topLeader.name)}</div>
+          </div>
+          <span class="ios-icon ios-icon--lg ios-icon--rose" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </span>
+        </div>
         <div class="kpi-sub">Score ${topLeader.readiness}/100 (${topLeader.total_pois} POIs)</div>
       </div>
     `;
@@ -575,7 +603,7 @@
           <strong>Cluster:</strong> ${row.cluster} | <strong>Readiness:</strong> ${row.readiness}/100<br>
           <strong>Matched POIs:</strong> ${row.total_pois}<br>
           <strong>Top 3:</strong> ${row.top_10_venues.slice(0, 3).map(escapeHtml).join(", ")}<br>
-          <button type="button" data-popup-inspect="${escapeHtml(row.name)}" style="margin-top:6px;padding:4px 8px;border-radius:6px;border:0;background:#22D3EE;color:#06131F;font-weight:700;cursor:pointer;">Inspect Full Profile</button>
+          <button type="button" data-popup-inspect="${escapeHtml(row.name)}" style="margin-top:6px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:linear-gradient(180deg,#FFC67F,#EA8B3B);color:#210F07;font-weight:700;cursor:pointer;">Inspect Full Profile</button>
         </div>
       `;
       marker.bindPopup(popupHtml);
@@ -1109,7 +1137,7 @@
     const rSlice = getRadiusSlice();
     const zones = Array.from(new Set(merged.map((m) => m.zone))).sort();
     const pillars = state.data.meta.pillars;
-    const pColors = ["#22D3EE", "#34D399", "#A78BFA", "#38BDF8", "#F472B6"];
+    const pColors = ["#F5A65B", "#E87A64", "#8E9BE2", "#FCD34D", "#F28482"];
 
     upsertChart("chart-zone", {
       type: "bar",
@@ -1390,8 +1418,8 @@
     const isDark = theme === "dark";
     btn.setAttribute("aria-pressed", String(isDark));
     btn.title = isDark
-      ? "Theme Appearance: Midnight Neon (switch to Daylight Cyan)"
-      : "Theme Appearance: Daylight Cyan (switch to Midnight Neon)";
+      ? "Theme Appearance: Sandstone Dusk (switch to Rose Daylight)"
+      : "Theme Appearance: Rose Daylight (switch to Sandstone Dusk)";
   }
 
   function applyTheme(theme, { persist = false, render = true } = {}) {
@@ -1416,7 +1444,7 @@
       btn.addEventListener("click", () => {
         const next = state.theme === "dark" ? "light" : "dark";
         applyTheme(next, { persist: true, render: true });
-        showToast(`Theme set to ${next === "dark" ? "Midnight Neon" : "Daylight Cyan"}`);
+        showToast(`Theme set to ${next === "dark" ? "Sandstone Dusk" : "Rose Daylight"}`);
       });
     }
     window.addEventListener("storage", (e) => {
