@@ -30,7 +30,6 @@
     focusedCluster: null,
     sortState: { key: "readiness", dir: "desc" },
     activeDialogName: null,
-    insightMode: "catchments",
     crimeData: null,
     safetyWeightPct: 20,
   };
@@ -69,11 +68,11 @@
   function themePalette() {
     const dark = state.theme === "dark";
     return {
-      text: dark ? "#F4F4F7" : "#09090B",
-      muted: dark ? "#8E8E93" : "#6E6E73",
-      grid: dark ? "rgba(255, 255, 255, 0.08)" : "rgba(9, 9, 11, 0.08)",
-      primary: dark ? "#F4F4F7" : "#18181B",
-      secondary: dark ? "#A1A1AA" : "#52525B",
+      text: dark ? "#FFFFFF" : "#0F172A",
+      muted: dark ? "#9CA3AF" : "#475569",
+      grid: dark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.10)",
+      primary: dark ? "#FF7A1A" : "#EA580C",
+      secondary: dark ? "#FB923C" : "#F97316",
       accent: dark ? "#60A5FA" : "#2563EB",
       rose: dark ? "#F43F5E" : "#E11D48",
     };
@@ -590,64 +589,16 @@
     });
   }
 
-  function renderStitchTelemetry(merged, filtered, visibleMatched, topLeader, cSlice) {
-    const codeEl = document.getElementById("stitch-telemetry-code");
-    const readinessEl = document.getElementById("stitch-stat-readiness");
-    const poisEl = document.getElementById("stitch-stat-pois");
-    const silEl = document.getElementById("stitch-stat-silhouette");
-    const stampEl = document.getElementById("stitch-telemetry-stamp");
-    const barsEl = document.getElementById("stitch-telemetry-bars");
-    if (!codeEl || !readinessEl || !poisEl || !silEl || !stampEl || !barsEl) return;
-
-    const modeTags = {
-      catchments: "CATCHMENTS",
-      clustering: "CLUSTERS",
-      validate: "VALIDATION",
-    };
-    const tag = modeTags[state.insightMode] || "ANALYTICS";
-    codeEl.textContent = `${tag}_JAIPUR_K${state.k}`;
-    readinessEl.textContent = topLeader ? `${topLeader.readiness}` : "—";
-    poisEl.textContent = visibleMatched.toLocaleString();
-    silEl.textContent = cSlice ? cSlice.silhouette.toFixed(3) : "—";
-    stampEl.textContent = `JPR-R${state.radius}-K${state.k}`;
-
-    const rows = filtered.length ? filtered : merged;
-    const pillars = state.data.meta.pillars;
-    const shortLabels = ["Health", "Edu", "Green", "Transit", "Retail"];
-    const means = pillars.map((p) => {
-      if (!rows.length) return 0;
-      const sum = rows.reduce((acc, r) => acc + (r.pillar_scores[p] || 0), 0);
-      return Math.round(sum / rows.length);
-    });
-    const peakFocusByMode = { catchments: 3, clustering: 0, validate: 4 };
-    const highestIdx = means.reduce((best, val, i) => (val > means[best] ? i : best), 0);
-    const activeBarIdx = state.insightMode === "catchments" ? highestIdx : (peakFocusByMode[state.insightMode] ?? highestIdx);
-
-    barsEl.innerHTML = means
-      .map((val, idx) => {
-        const pct = Math.max(16, Math.min(100, val));
-        const peak = idx === activeBarIdx ? " is-peak" : "";
-        return `
-          <div class="telemetry-bar-col" title="${escapeHtml(pillars[idx])}: ${val}/100 mean">
-            <div class="telemetry-bar${peak}" style="height: ${pct}%"></div>
-            <span class="telemetry-bar-label">${shortLabels[idx] || escapeHtml(pillars[idx])}</span>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
   function renderHeroAndKpis(merged, filtered) {
     const rSlice = getRadiusSlice();
     const cSlice = getClusterSlice();
     document.getElementById("hero-summary").innerHTML =
-      `This platform strips away the guesswork, focusing on core urban principles across ` +
-      `<strong>${state.data.localities.length} Jaipur localities</strong> and ` +
-      `<strong>${state.data.meta.total_pois.toLocaleString()} OpenStreetMap POIs</strong>.`;
+      `Geospatial clustering, Haversine POI catchment scoring and 5-pillar livability intelligence across ` +
+      `<strong>${state.data.localities.length} Jaipur localities</strong> &amp; ` +
+      `<strong>${state.data.meta.total_pois.toLocaleString()} OpenStreetMap POIs</strong> — precision urban analysis, delivered end to end.`;
 
     const visibleMatched = filtered.reduce((acc, row) => acc + row.total_pois, 0);
     const topLeader = [...merged].sort((a, b) => b.readiness - a.readiness)[0];
-    renderStitchTelemetry(merged, filtered, visibleMatched, topLeader, cSlice);
 
     document.getElementById("kpi-grid").innerHTML = `
       <div class="kpi-card">
@@ -1641,8 +1592,8 @@
     const isDark = theme === "dark";
     btn.setAttribute("aria-pressed", String(isDark));
     btn.title = isDark
-      ? "Theme Appearance: Stitch Obsidian (switch to Clean Daylight)"
-      : "Theme Appearance: Clean Daylight (switch to Stitch Obsidian)";
+      ? "Theme Appearance: Obsidian Orange (switch to Clean Daylight)"
+      : "Theme Appearance: Clean Daylight (switch to Obsidian Orange)";
   }
 
   function applyTheme(theme, { persist = false, render = true } = {}) {
@@ -1667,7 +1618,7 @@
       btn.addEventListener("click", () => {
         const next = state.theme === "dark" ? "light" : "dark";
         applyTheme(next, { persist: true, render: true });
-        showToast(`Theme set to ${next === "dark" ? "Stitch Obsidian" : "Clean Daylight"}`);
+        showToast(`Theme set to ${next === "dark" ? "Obsidian Orange" : "Clean Daylight"}`);
       });
     }
     window.addEventListener("storage", (e) => {
@@ -1855,7 +1806,7 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const size = 200;
+    const size = 230;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = size * dpr;
     canvas.height = size * dpr;
@@ -1863,7 +1814,7 @@
 
     const cx = size / 2;
     const cy = size / 2;
-    const radius = 82;
+    const radius = 94;
 
     // 180 Fibonacci lattice points on unit sphere
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -1878,18 +1829,18 @@
 
     // Highlighted spatial cluster beacons on the sphere surface
     const beacons = [
-      { lat: 0.46, lon: 1.32, color: "#F4F4F7", size: 3.1 },
-      { lat: 0.52, lon: 1.48, color: "#D4D4D8", size: 2.5 },
-      { lat: -0.35, lon: 2.6, color: "#60A5FA", size: 2.6 },
-      { lat: 0.72, lon: -0.6, color: "#E4E4E7", size: 2.5 },
-      { lat: -0.62, lon: -1.1, color: "#F4F4F7", size: 2.8 },
-      { lat: 0.15, lon: -2.4, color: "#60A5FA", size: 2.4 },
-      { lat: 0.25, lon: 0.2, color: "#A1A1AA", size: 2.5 },
-      { lat: -0.18, lon: 0.9, color: "#F4F4F7", size: 2.4 },
-      { lat: 0.85, lon: 2.1, color: "#93C5FD", size: 2.2 },
-      { lat: -0.78, lon: 1.9, color: "#E4E4E7", size: 2.3 },
-      { lat: 0.05, lon: 3.1, color: "#60A5FA", size: 2.5 },
-      { lat: -0.42, lon: -2.2, color: "#D4D4D8", size: 2.4 },
+      { lat: 0.46, lon: 1.32, color: "#FF7A1A", size: 3.4 },
+      { lat: 0.52, lon: 1.48, color: "#FB923C", size: 2.8 },
+      { lat: -0.35, lon: 2.6, color: "#60A5FA", size: 2.8 },
+      { lat: 0.72, lon: -0.6, color: "#60A5FA", size: 2.6 },
+      { lat: -0.62, lon: -1.1, color: "#FF7A1A", size: 3.0 },
+      { lat: 0.15, lon: -2.4, color: "#60A5FA", size: 2.6 },
+      { lat: 0.25, lon: 0.2, color: "#FB923C", size: 2.7 },
+      { lat: -0.18, lon: 0.9, color: "#FF7A1A", size: 2.5 },
+      { lat: 0.85, lon: 2.1, color: "#93C5FD", size: 2.4 },
+      { lat: -0.78, lon: 1.9, color: "#F97316", size: 2.5 },
+      { lat: 0.05, lon: 3.1, color: "#60A5FA", size: 2.7 },
+      { lat: -0.42, lon: -2.2, color: "#FB923C", size: 2.6 },
     ].map((b) => ({
       x: Math.cos(b.lat) * Math.cos(b.lon),
       y: -Math.sin(b.lat),
@@ -1960,27 +1911,27 @@
     function renderFrame() {
       ctx.clearRect(0, 0, size, size);
 
-      // Outer subtle silver atmospheric glow behind sphere
+      // Outer 3D atmospheric glow behind sphere
       const aura = ctx.createRadialGradient(cx - radius * 0.25, cy - radius * 0.25, radius * 0.2, cx, cy, radius * 1.18);
-      aura.addColorStop(0, "rgba(255, 255, 255, 0.12)");
-      aura.addColorStop(0.65, "rgba(96, 165, 250, 0.06)");
-      aura.addColorStop(1, "rgba(9, 9, 11, 0)");
+      aura.addColorStop(0, "rgba(96, 165, 250, 0.16)");
+      aura.addColorStop(0.65, "rgba(249, 115, 22, 0.08)");
+      aura.addColorStop(1, "rgba(10, 13, 22, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.18, 0, Math.PI * 2);
       ctx.fill();
 
-      // Volumetric 3D obsidian shaded globe body
+      // Volumetric 3D dark shaded globe body
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.clip();
 
       const bodyGrad = ctx.createRadialGradient(cx - radius * 0.36, cy - radius * 0.36, radius * 0.08, cx, cy, radius * 1.05);
-      bodyGrad.addColorStop(0, "rgba(82, 82, 91, 0.42)");
-      bodyGrad.addColorStop(0.45, "rgba(24, 24, 29, 0.88)");
-      bodyGrad.addColorStop(0.84, "rgba(12, 12, 15, 0.96)");
-      bodyGrad.addColorStop(1, "rgba(6, 6, 8, 0.99)");
+      bodyGrad.addColorStop(0, "rgba(56, 86, 148, 0.46)");
+      bodyGrad.addColorStop(0.42, "rgba(17, 26, 52, 0.86)");
+      bodyGrad.addColorStop(0.84, "rgba(9, 13, 25, 0.95)");
+      bodyGrad.addColorStop(1, "rgba(4, 7, 15, 0.99)");
       ctx.fillStyle = bodyGrad;
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
@@ -2015,7 +1966,7 @@
         ctx.beginPath();
         ctx.moveTo(a.px, a.py);
         ctx.quadraticCurveTo(cx + (mx - cx) * (2 - lift), cy + (my - cy) * (2 - lift), b.px, b.py);
-        ctx.strokeStyle = "rgba(244, 244, 247, 0.24)";
+        ctx.strokeStyle = "rgba(249, 115, 22, 0.30)";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -2024,21 +1975,21 @@
       for (const it of items) {
         if (it.kind === "dot") {
           const front = it.z >= 0;
-          const alpha = front ? 0.20 + 0.52 * it.z : 0.05 + 0.07 * (1 + it.z);
-          const rDot = front ? 1.0 + 0.8 * it.z : 0.75;
+          const alpha = front ? 0.22 + 0.56 * it.z : 0.05 + 0.08 * (1 + it.z);
+          const rDot = front ? 1.0 + 0.85 * it.z : 0.8;
           ctx.fillStyle = front
-            ? `rgba(228, 228, 231, ${alpha.toFixed(3)})`
-            : `rgba(113, 113, 122, ${alpha.toFixed(3)})`;
+            ? `rgba(191, 219, 254, ${alpha.toFixed(3)})`
+            : `rgba(100, 116, 139, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(it.px, it.py, rDot, 0, Math.PI * 2);
           ctx.fill();
         } else {
           const frontAlpha = it.z >= 0 ? 0.55 + 0.45 * it.z : 0.14;
-          const haloR = it.size * (it.z >= 0 ? 3.0 : 1.5);
+          const haloR = it.size * (it.z >= 0 ? 3.2 : 1.6);
           const halo = ctx.createRadialGradient(it.px, it.py, 0.5, it.px, it.py, haloR);
           halo.addColorStop(0, it.color);
           halo.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.globalAlpha = frontAlpha * 0.6;
+          ctx.globalAlpha = frontAlpha * 0.65;
           ctx.fillStyle = halo;
           ctx.beginPath();
           ctx.arc(it.px, it.py, haloR, 0, Math.PI * 2);
@@ -2053,11 +2004,11 @@
         }
       }
 
-      // Inner specular monochrome rim highlight
+      // Inner specular glass crescent highlight (3D rim sheen)
       const rim = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-      rim.addColorStop(0, "rgba(244, 244, 247, 0.36)");
-      rim.addColorStop(0.5, "rgba(161, 161, 170, 0.12)");
-      rim.addColorStop(1, "rgba(255, 255, 255, 0.22)");
+      rim.addColorStop(0, "rgba(191, 219, 254, 0.42)");
+      rim.addColorStop(0.45, "rgba(148, 163, 184, 0.12)");
+      rim.addColorStop(1, "rgba(249, 115, 22, 0.32)");
       ctx.strokeStyle = rim;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -2136,12 +2087,6 @@
   }
 
   const REVEAL_SELECTOR = [
-    ".stitch-editorial-row",
-    ".stitch-marquee-strip",
-    ".stitch-cap-left",
-    ".stitch-telemetry-card",
-    ".stitch-tools-section",
-    ".stitch-closing-cta",
     ".kpi-card",
     ".map-frame-wrap",
     ".spotlight-card",
@@ -2157,49 +2102,6 @@
     ".info-banner",
     ".app-footer",
   ].join(", ");
-
-  function setupStitchAccordion() {
-    const acc = document.getElementById("stitch-insights-accordion");
-    if (!acc) return;
-    const supportsNativeName = typeof HTMLDetailsElement !== "undefined"
-      && Object.hasOwn(HTMLDetailsElement.prototype, "name");
-
-    acc.addEventListener("click", (e) => {
-      const target = e.target && typeof e.target.closest === "function" ? e.target : null;
-      if (target && target.closest(".stitch-accordion.always-open details[open] > summary")) {
-        e.preventDefault();
-      }
-    });
-
-    acc.addEventListener(
-      "toggle",
-      (e) => {
-        const details = e.target;
-        if (!details || details.tagName !== "DETAILS") return;
-        const summary = details.querySelector ? details.querySelector(":scope > summary") : null;
-        if (summary) summary.setAttribute("aria-disabled", String(Boolean(details.open)));
-
-        if (details.open) {
-          if (!supportsNativeName && details.hasAttribute("name")) {
-            acc.querySelectorAll("details[name]").forEach((other) => {
-              if (other !== details && other.open) other.open = false;
-            });
-          }
-          if (details.dataset && details.dataset.insightMode) {
-            state.insightMode = details.dataset.insightMode;
-            if (state.data) {
-              const merged = getMergedLocalities();
-              const filtered = getFilteredLocalities(merged);
-              const visibleMatched = filtered.reduce((sum, r) => sum + r.total_pois, 0);
-              const topLeader = [...merged].sort((a, b) => b.readiness - a.readiness)[0];
-              renderStitchTelemetry(merged, filtered, visibleMatched, topLeader, getClusterSlice());
-            }
-          }
-        }
-      },
-      { capture: true }
-    );
-  }
 
   function observeScrollReveals() {
     if (!revealObserver) return;
@@ -2307,7 +2209,6 @@
     setupTabs();
     setupDialog();
     setupTableSorting();
-    setupStitchAccordion();
     setupScrollInteractions();
 
     const dataResp = await fetch("data/prime_plot_data.json");

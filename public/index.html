@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23F5A65B'/><stop offset='1' stop-color='%23B94B33'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><path d='M16 48V28l6-6v-4l10-8 10 8v4l6 6v20H16zm11-8h10v-8a5 5 0 0 0-10 0v8z' fill='%23FFF7F0'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -35,13 +35,23 @@
         aria-haspopup="dialog"
         title="About PRIME PLOT &amp; Developers"
       >
-        <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="38" height="24">
-          <rect x="0.5" y="1.5" width="22" height="25" rx="5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-opacity="0.32" />
-          <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="currentColor" />
-          <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="currentColor" fill-opacity="0.58" />
+        <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="40" height="26">
+          <defs>
+            <linearGradient id="ppLeftGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E11D48" />
+              <stop offset="100%" stop-color="#F97316" />
+            </linearGradient>
+            <linearGradient id="ppRightGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FDE047" />
+              <stop offset="100%" stop-color="#FB923C" />
+            </linearGradient>
+          </defs>
+          <rect x="0.5" y="1.5" width="22" height="25" rx="4" fill="url(#ppLeftGrad)" />
+          <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="#FFF7ED" />
+          <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="url(#ppRightGrad)" />
         </svg>
         <span class="brand-wordmark">PRIME PLOT</span>
-        <span class="nav-tag">JPR·26</span>
+        <span class="nav-tag">Jaipur</span>
       </button>
 
       <div class="header-actions">
@@ -78,7 +88,7 @@
           class="theme-toggle"
           id="theme-toggle"
           aria-pressed="true"
-          title="Theme Appearance: Stitch Obsidian (switch to Clean Daylight)"
+          title="Theme Appearance: Obsidian Orange (switch to Clean Daylight)"
         >
           <span class="theme-option theme-option-dark">
             <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -125,10 +135,10 @@
             aria-haspopup="dialog"
             title="About PRIME PLOT &amp; Developers"
           >
-            <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="32" height="20">
-              <rect x="0.5" y="1.5" width="22" height="25" rx="5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-opacity="0.32" />
-              <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="currentColor" />
-              <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="currentColor" fill-opacity="0.58" />
+            <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="34" height="22">
+              <rect x="0.5" y="1.5" width="22" height="25" rx="4" fill="#EA580C" />
+              <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="#FFFFFF" />
+              <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="#FB923C" />
             </svg>
             <span>PRIME PLOT</span>
           </button>
@@ -194,103 +204,50 @@
     </aside>
 
     <main id="main-content" class="main-area" tabindex="-1">
-      <!-- Stitch 00:00 Framed Architectural Hero -->
       <header class="hero-banner">
-        <div class="hero-frame-backdrop" aria-hidden="true"></div>
-        <div class="hero-center-stack">
-          <button
-            type="button"
-            class="hero-code-mark"
-            data-open-about
-            aria-haspopup="dialog"
-            title="About PRIME PLOT &amp; Developers"
-          >
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>PP26 · JAIPUR SPATIAL LAB</span>
-          </button>
-
-          <h1 class="hero-display">
+        <div class="hero-grid">
+          <div class="hero-copy">
             <button
               type="button"
-              class="hero-brand-trigger"
+              class="hero-status-pill"
               data-open-about
               aria-haspopup="dialog"
               title="About PRIME PLOT &amp; Developers"
             >
-              Master Jaipur Livability<br>in the Modern Era
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Jaipur Urban Intelligence · K-Means &amp; OpenStreetMap POIs</span>
             </button>
-          </h1>
 
-          <div class="hero-cta-row">
-            <button type="button" id="hero-explore-btn" class="btn-outline btn-hero">
-              <span>Explore Cluster Map</span>
-            </button>
-            <button type="button" class="btn-outline btn-hero-secondary" data-open-about aria-haspopup="dialog">
-              <span>About &amp; Developers</span>
-            </button>
+            <h1 class="hero-display">
+              <button
+                type="button"
+                class="hero-brand-trigger"
+                data-open-about
+                aria-haspopup="dialog"
+                title="About PRIME PLOT &amp; Developers"
+              >
+                <span class="hero-accent-line">PRIME PLOT</span>
+                <span class="hero-white-line">Smart Neighborhood<br>Explorer</span>
+              </button>
+            </h1>
+
+            <p id="hero-summary" class="hero-subtitle">
+              Geospatial clustering, Haversine POI catchment scoring and 5-pillar livability intelligence across Jaipur — precision urban analysis, delivered end to end.
+            </p>
+
+            <div class="hero-cta-row">
+              <button type="button" id="hero-explore-btn" class="btn-primary btn-hero">
+                <span>Explore Cluster Map</span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+              <button type="button" class="btn-hero-secondary" data-open-about aria-haspopup="dialog">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>About &amp; Developers</span>
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
 
-      <!-- Stitch 00:01 Editorial Intro Split Row -->
-      <section class="stitch-editorial-row" aria-label="Methodology Overview">
-        <div class="stitch-eyebrow">THE METHODOLOGY</div>
-        <p id="hero-summary" class="stitch-editorial-copy">
-          This platform strips away the guesswork, focusing on core urban principles of catchment distance, amenity balance, and livability density across Jaipur.
-        </p>
-      </section>
-
-      <!-- Stitch 00:02 Minimalist Data Stack Wordmark Strip -->
-      <div class="stitch-marquee-strip" aria-label="Geospatial Technology Stack">
-        <span class="stack-word stack-word--sans">OPENSTREETMAP</span>
-        <span class="stack-word stack-word--mono">SCIKIT-LEARN</span>
-        <span class="stack-word stack-word--serif">LEAFLET</span>
-        <span class="stack-word stack-word--wide">NOMINATIM</span>
-        <span class="stack-word stack-word--serif-italic">DataMeet JMC</span>
-        <span class="stack-word stack-word--sans">CHART.JS</span>
-      </div>
-
-      <!-- Stitch 00:02–00:03 Core Capabilities Accordion + Live Telemetry Showcase Card -->
-      <section class="stitch-capabilities-grid" aria-labelledby="cap-insights-heading">
-        <div class="stitch-cap-left">
-          <div class="stitch-eyebrow">CORE CAPABILITIES</div>
-          <h2 id="cap-insights-heading" class="stitch-section-display">
-            Everything you need to master spatial urban analysis
-          </h2>
-
-          <h3 class="stitch-subhead">
-            <span class="stitch-subhead-icon" aria-hidden="true">
-              <svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg>
-            </span>
-            <span>Smart Spatial Insights</span>
-          </h3>
-
-          <section class="stitch-accordion always-open" id="stitch-insights-accordion" aria-label="Spatial Capabilities">
-            <details name="stitch-insight" data-insight-mode="catchments" open>
-              <summary aria-disabled="true">Choose an objective radius</summary>
-              <div class="stitch-acc-body">
-                <p>Evaluate real OpenStreetMap amenities using Haversine catchments from 500 m walkability to 2,500 m urban zones across Jaipur.</p>
-              </div>
-            </details>
-
-            <details name="stitch-insight" data-insight-mode="clustering">
-              <summary>Generate K-Means insights</summary>
-              <div class="stitch-acc-body">
-                <p>Tune unsupervised K-Means models from K = 3 to 8 clusters, validated live with Elbow Inertia and Silhouette coherence scores.</p>
-              </div>
-            </details>
-
-            <details name="stitch-insight" data-insight-mode="validate">
-              <summary>Validate livability at scale</summary>
-              <div class="stitch-acc-body">
-                <p>Score 32 neighborhoods across five livability pillars—and blend client-side Police Zone crime CSV safety metrics on demand.</p>
-              </div>
-            </details>
-          </section>
-        </div>
-
-        <aside class="stitch-telemetry-card" aria-label="Live Jaipur Model Telemetry">
-          <div class="telemetry-visual-stage">
+          <div class="hero-visual-col">
             <div class="hero-globe-stage" id="hero-globe-stage">
               <canvas
                 id="hero-globe-canvas"
@@ -300,75 +257,16 @@
                 aria-hidden="true"
               ></canvas>
             </div>
+
             <form id="quick-jump-form" class="quick-jump" role="search" aria-label="Jump to a Jaipur locality">
               <label for="quick-jump-input" class="visually-hidden">Search and jump to a Jaipur locality</label>
-              <input id="quick-jump-input" list="jaipur-locality-list" type="search" class="jump-input" placeholder="Search locality (e.g. Vaishali Nagar)..." autocomplete="off">
+              <input id="quick-jump-input" list="jaipur-locality-list" type="search" class="jump-input" placeholder="Quick jump (e.g. Vaishali Nagar)..." autocomplete="off">
               <datalist id="jaipur-locality-list"></datalist>
               <button type="submit" class="btn-primary">Locate</button>
             </form>
           </div>
-
-          <div class="telemetry-body">
-            <div class="telemetry-meta-row">
-              <span class="telemetry-code" id="stitch-telemetry-code">ANALYTICS_JAIPUR_K6</span>
-            </div>
-
-            <div class="telemetry-kpi-row">
-              <div class="telemetry-mini-box">
-                <span class="telemetry-mini-label">READINESS LEADER</span>
-                <strong class="telemetry-mini-val" id="stitch-stat-readiness">—</strong>
-              </div>
-              <div class="telemetry-mini-box">
-                <span class="telemetry-mini-label">MATCHED POIS</span>
-                <strong class="telemetry-mini-val" id="stitch-stat-pois">—</strong>
-              </div>
-              <div class="telemetry-mini-box">
-                <span class="telemetry-mini-label">SILHOUETTE</span>
-                <strong class="telemetry-mini-val" id="stitch-stat-silhouette">—</strong>
-              </div>
-            </div>
-
-            <div class="telemetry-bars-wrap" id="stitch-telemetry-bars" aria-label="5-Pillar City Profile"></div>
-
-            <div class="telemetry-footer-row">
-              <span class="telemetry-live-indicator">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span>Live updates enabled</span>
-              </span>
-              <span class="telemetry-code" id="stitch-telemetry-stamp">JPR-R1500-K6</span>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      <!-- Stitch 00:04 Architectural Four-Column Modules Strip -->
-      <section class="stitch-tools-section" aria-labelledby="tools-heading">
-        <div class="stitch-eyebrow">EXPLORER MODULES</div>
-        <h2 id="tools-heading" class="stitch-section-display">Advanced tools for urban intelligence</h2>
-
-        <div class="stitch-tools-grid">
-          <button type="button" class="stitch-tool-col" data-nav-tab="tab-map">
-            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
-            <strong>Cluster Mapping</strong>
-            <span>Interactive Leaflet ward overlays &amp; geospatial cluster archetypes.</span>
-          </button>
-          <button type="button" class="stitch-tool-col" data-nav-tab="tab-finder">
-            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-            <strong>Relocation Ranking</strong>
-            <span>Custom lifestyle priority weights with instant CSV export.</span>
-          </button>
-          <button type="button" class="stitch-tool-col" data-nav-tab="tab-compare">
-            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M3 14h4l-2-7z"></path><path d="M17 14h4l-2-7z"></path></svg>
-            <strong>Venue Graph</strong>
-            <span>Side-by-side radar profiles &amp; top-10 OSM category venues.</span>
-          </button>
-          <button type="button" class="stitch-tool-col" data-nav-tab="tab-analytics">
-            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-            <strong>Zone Diagnostics</strong>
-            <span>Elbow/Silhouette validation &amp; local Police Zone crime CSVs.</span>
-          </button>
         </div>
-      </section>
+      </header>
 
       <section aria-label="Summary Metrics" class="kpi-grid" id="kpi-grid"></section>
 
@@ -760,27 +658,9 @@
         </section>
       </div>
 
-      <!-- Stitch 00:05–00:07 Closing CTA + Monolith Brand Card -->
-      <section class="stitch-closing-cta" aria-label="Start Exploring">
-        <h2 class="stitch-closing-heading">Ready to elevate your spatial research?</h2>
-        <button type="button" class="btn-outline btn-hero" data-nav-tab="tab-finder">Start Exploring Now</button>
-      </section>
-
-      <footer class="stitch-monolith-footer app-footer">
-        <div class="monolith-top">
-          <h2 class="monolith-title">Embrace the spatial.</h2>
-          <p class="monolith-desc">
-            Focus on what matters. PRIME PLOT strips away guesswork, allowing you to evaluate Jaipur neighborhoods through structured geospatial intelligence.
-          </p>
-        </div>
-
-        <div class="monolith-bottom">
-          <div class="monolith-wordmark" aria-hidden="true">PP26</div>
-          <div class="footer-devs">
-            <span>© 2026 PRIME PLOT · Jaipur Urban Lab · Built by</span>
-            <button type="button" class="link-btn footer-devs-btn" data-nav-tab="tab-developers"><span>HASHIR</span> &amp; <span>PEEYUSH</span></button>
-          </div>
-        </div>
+      <footer class="app-footer">
+        <div><strong>PRIME PLOT</strong> · Jaipur Neighborhood Clustering &amp; Livability Explorer · OpenStreetMap Overpass API + Nominatim + DataMeet</div>
+        <div class="footer-devs">Developed by <button type="button" class="link-btn footer-devs-btn" data-nav-tab="tab-developers"><span>HASHIR</span> &amp; <span>PEEYUSH</span></button></div>
       </footer>
     </main>
   </div>
@@ -818,9 +698,9 @@
       <div class="dialog-header">
         <div class="about-brand-head">
           <svg class="brand-emblem" aria-hidden="true" viewBox="0 0 44 28" width="44" height="28">
-            <rect x="0.5" y="1.5" width="22" height="25" rx="5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-opacity="0.32" />
-            <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="currentColor" />
-            <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="currentColor" fill-opacity="0.58" />
+            <rect x="0.5" y="1.5" width="22" height="25" rx="4" fill="#EA580C" />
+            <path d="M5.5 22V7h7.2a4.6 4.6 0 0 1 0 9.2H9.2V22H5.5zm3.7-9h3.3a1.5 1.5 0 0 0 0-3H9.2v3z" fill="#FFFFFF" />
+            <path d="M26 22V7h7.5a5 5 0 0 1 0 10H29.6V22H26zm3.6-8.4h3.6a1.65 1.65 0 0 0 0-3.3h-3.6v3.3z" fill="#FB923C" />
           </svg>
           <div>
             <h1 id="about-dlg-title" class="dialog-title">PRIME PLOT</h1>
