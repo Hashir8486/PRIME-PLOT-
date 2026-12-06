@@ -28,7 +28,13 @@
 
   <header class="site-header" id="site-header">
     <div class="header-inner" id="header-inner">
-      <a class="site-logo" href="#main-content">
+      <button
+        type="button"
+        class="site-logo brand-trigger"
+        data-open-about
+        aria-haspopup="dialog"
+        title="About PRIME PLOT &amp; Developers"
+      >
         <span class="ios-icon ios-icon--gold" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 20h16"></path>
@@ -38,7 +44,7 @@
         </span>
         <span>PRIME PLOT</span>
         <span class="nav-tag">Jaipur</span>
-      </a>
+      </button>
 
       <div class="header-actions">
         <nav class="site-nav" aria-label="Primary">
@@ -144,7 +150,13 @@
     <aside class="sidebar" aria-label="Explorer Controls">
       <div class="brand-block">
         <div class="brand-row">
-          <div class="brand-title">
+          <button
+            type="button"
+            class="brand-title brand-trigger"
+            data-open-about
+            aria-haspopup="dialog"
+            title="About PRIME PLOT &amp; Developers"
+          >
             <span class="ios-icon ios-icon--md ios-icon--coral" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 20h16"></path>
@@ -153,7 +165,7 @@
               </svg>
             </span>
             <span>PRIME PLOT</span>
-          </div>
+          </button>
           <span class="live-badge">LIVE</span>
         </div>
         <p class="brand-sub">Jaipur Neighborhood Explorer</p>
@@ -216,7 +228,15 @@
       <header class="hero-banner">
         <div class="hero-top">
           <div class="hero-copy">
-            <h1>PRIME PLOT</h1>
+            <h1>
+              <button
+                type="button"
+                class="hero-brand-trigger"
+                data-open-about
+                aria-haspopup="dialog"
+                title="About PRIME PLOT &amp; Developers"
+              >PRIME PLOT</button>
+            </h1>
             <p id="hero-summary">
               <strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Loading Jaipur urban intelligence...
             </p>
@@ -539,6 +559,64 @@
         <button type="button" id="dlg-compare-btn" class="btn-outline">⚖️ Toggle Compare</button>
         <form method="dialog">
           <button type="submit" class="btn-outline">Close</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> About PRIME PLOT Modal -->
+  <dialog id="about-dialog" class="locality-dialog about-dialog" closedby="any" aria-labelledby="about-dlg-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div class="about-brand-head">
+          <span class="ios-icon ios-icon--lg ios-icon--gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16"></path>
+              <path d="M6 20V11l3-3V5l3-2 3 2v3l3 3v9"></path>
+              <path d="M10 20v-4a2 2 0 0 1 4 0v4"></path>
+            </svg>
+          </span>
+          <div>
+            <h1 id="about-dlg-title" class="dialog-title">PRIME PLOT</h1>
+            <p class="dialog-sub">Jaipur Neighborhood Clustering &amp; Livability Explorer</p>
+          </div>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="icon-close-btn" aria-label="Close About PRIME PLOT" autofocus>✕</button>
+        </form>
+      </div>
+
+      <div class="dialog-body">
+        <p class="about-desc">
+          <strong>PRIME PLOT</strong> is an interactive urban-intelligence web platform built to explore, cluster, and compare residential neighborhoods across <strong>Jaipur, Rajasthan</strong>. Using real OpenStreetMap Overpass POI data, Nominatim coordinates, DataMeet JMC Municipal Ward boundaries, Haversine distance catchments (500 m – 2,500 m), and scikit-learn K-Means clustering, it scores areas across five core livability pillars: <em>Healthcare</em>, <em>Education</em>, <em>Green &amp; Fitness</em>, <em>Transit Access</em>, and <em>Daily Retail &amp; Banking</em>.
+        </p>
+
+        <div class="about-highlights">
+          <div class="about-chip"><strong>Spatial Clustering</strong><span>Interactive Leaflet map with K = 3 to 8 archetypes</span></div>
+          <div class="about-chip"><strong>Relocation Finder</strong><span>Weighted lifestyle ranking &amp; CSV export</span></div>
+          <div class="about-chip"><strong>Venue Comparison</strong><span>Multi-locality radar charts &amp; Top-10 venues</span></div>
+          <div class="about-chip"><strong>Safety Overlay</strong><span>Client-side Police Zone crime CSV integration</span></div>
+        </div>
+
+        <div class="about-devs-card">
+          <div class="spotlight-eyebrow">Project Developers</div>
+          <div class="about-devs-row">
+            <div class="dev-pill">
+              <span class="ios-icon ios-icon--sm ios-icon--coral" aria-hidden="true">H</span>
+              <strong>HASHIR</strong>
+            </div>
+            <div class="dev-pill">
+              <span class="ios-icon ios-icon--sm ios-icon--indigo" aria-hidden="true">P</span>
+              <strong>PEEYUSH</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <a href="https://github.com/Hashir8486/PRIME-PLOT-" target="_blank" rel="noopener noreferrer" class="btn-outline">GitHub Repository ↗</a>
+        <form method="dialog">
+          <button type="submit" class="btn-primary">Done</button>
         </form>
       </div>
     </div>

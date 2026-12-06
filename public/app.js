@@ -335,9 +335,8 @@
     dialog.showModal();
   }
 
-  function setupDialog() {
-    const dialog = document.getElementById("locality-dialog");
-
+  function wireDialogLightDismiss(dialog) {
+    if (!dialog) return;
     // Safari fallback for closedby="any" per dialog guidance
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (e) => {
@@ -352,9 +351,21 @@
         if (pressedOutside && outside(e)) dialog.close();
       });
     }
-
     dialog.addEventListener("close", () => {
       dialog.returnValue = "";
+    });
+  }
+
+  function setupDialog() {
+    const dialog = document.getElementById("locality-dialog");
+    const aboutDialog = document.getElementById("about-dialog");
+    wireDialogLightDismiss(dialog);
+    wireDialogLightDismiss(aboutDialog);
+
+    document.querySelectorAll("[data-open-about]").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        if (aboutDialog && !aboutDialog.open) aboutDialog.showModal();
+      });
     });
 
     document.getElementById("dlg-fly-btn").addEventListener("click", () => {

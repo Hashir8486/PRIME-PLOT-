@@ -354,6 +354,41 @@ html[data-theme="light"] .theme-option-light {
   color: var(--text);
 }
 
+.brand-trigger,
+.hero-brand-trigger {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+}
+
+.site-logo.brand-trigger {
+  padding: 0.2rem 0.45rem 0.2rem 0.2rem;
+  border-radius: 14px;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, scale 0.15s ease-out;
+}
+
+.site-logo.brand-trigger:hover {
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.hero-brand-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 14px;
+  transition: color 0.16s ease, opacity 0.16s ease, scale 0.15s ease-out;
+}
+
+.hero-brand-trigger:hover {
+  color: #FFE4BE;
+}
+
 .nav-tag {
   font-size: 0.7rem;
   font-weight: 700;
@@ -1518,6 +1553,85 @@ tbody tr:hover {
   gap: 0.55rem;
   border-block-start: 1px solid var(--border);
   padding-block-start: 0.9rem;
+}
+
+.about-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.about-brand-head .dialog-title {
+  margin-block-start: 0;
+}
+
+.about-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: var(--text);
+}
+
+.about-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.about-chip {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.65rem 0.8rem;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.about-chip strong {
+  font-size: 0.82rem;
+  color: var(--primary);
+}
+
+.about-chip span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.about-devs-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 0.85rem 1rem;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.about-devs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.85rem 0.32rem 0.38rem;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.dialog-actions a.btn-outline {
+  text-decoration: none;
 }
 
 /* Live Toast */
