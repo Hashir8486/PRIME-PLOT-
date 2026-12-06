@@ -2,6 +2,8 @@
 (() => {
   "use strict";
 
+  const THEME_STORAGE_KEY = "prime-plot-theme";
+
   const PRESETS = {
     family: { Healthcare: 9, Education: 10, "Green & Fitness": 9, "Transit Access": 5, "Daily Retail & Banking": 8 },
     pro: { Healthcare: 5, Education: 2, "Green & Fitness": 7, "Transit Access": 10, "Daily Retail & Banking": 9 },
@@ -12,7 +14,7 @@
   const state = {
     data: null,
     wards: null,
-    theme: "dark",
+    theme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark",
     radius: 1500,
     k: 6,
     colorBy: "cluster",
@@ -1382,20 +1384,50 @@
     });
   }
 
-  function setupSidebarAndQuickJump() {
-    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.theme = btn.dataset.themeChoice;
-        document.documentElement.setAttribute("data-theme", state.theme);
-        document.querySelectorAll("[data-theme-choice]").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-        renderAll();
-      });
-    });
+  function syncThemeControl(theme) {
+    const btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    const isDark = theme === "dark";
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.title = isDark
+      ? "Theme Appearance: Midnight Neon (switch to Daylight Cyan)"
+      : "Theme Appearance: Daylight Cyan (switch to Midnight Neon)";
+  }
 
+  function applyTheme(theme, { persist = false, render = true } = {}) {
+    const next = theme === "light" ? "light" : "dark";
+    state.theme = next;
+    document.documentElement.setAttribute("data-theme", next);
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = next;
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (_) {}
+    }
+    syncThemeControl(next);
+    if (render && state.data) renderAll();
+  }
+
+  function setupThemeToggle() {
+    applyTheme(state.theme, { persist: false, render: false });
+    const btn = document.getElementById("theme-toggle");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const next = state.theme === "dark" ? "light" : "dark";
+        applyTheme(next, { persist: true, render: true });
+        showToast(`Theme set to ${next === "dark" ? "Midnight Neon" : "Daylight Cyan"}`);
+      });
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key === THEME_STORAGE_KEY) {
+        const next = e.newValue === "light" ? "light" : "dark";
+        applyTheme(next, { persist: false, render: true });
+      }
+    });
+  }
+
+  function setupSidebarAndQuickJump() {
     document.getElementById("radius-slider").addEventListener("input", (e) => {
       state.radius = Number(e.target.value);
       document.getElementById("radius-value").textContent = `${state.radius.toLocaleString()} m`;
@@ -1517,9 +1549,11 @@
       requestAnimationFrame(() => header.classList.remove("is-measuring"));
     }
 
+    const themeToggle = document.getElementById("theme-toggle");
     const ro = new ResizeObserver(() => updateNavLayout(false));
     ro.observe(header);
     ro.observe(menu);
+    if (themeToggle) ro.observe(themeToggle);
     updateNavLayout(true);
 
     menu.querySelectorAll("a[data-nav-tab]").forEach((link) => {
@@ -1536,6 +1570,7 @@
   }
 
   async function boot() {
+    setupThemeToggle();
     setupNavbar();
     setupTabs();
     setupDialog();
