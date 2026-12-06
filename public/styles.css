@@ -1,42 +1,42 @@
-/* PRIME PLOT — Light Vibrant Jaipur Editorial Stylesheet */
+/* PRIME PLOT — Sunset Coral & Citrus Stylesheet */
 
 :root,
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #FFFBF5;
+  --bg: #FFFCF7;
   --surface: #FFFFFF;
-  --surface-alt: #FFF2E2;
-  --border: #EFDEC8;
-  --text: #1E1B24;
-  --muted: #5B5263;
-  --primary: #E0522D;
-  --secondary: #0E9AA7;
+  --surface-alt: #FFF3EB;
+  --border: #FCD9C4;
+  --text: #1A1625;
+  --muted: #63566E;
+  --primary: #E11D48;
+  --secondary: #F97316;
   --accent: #F59E0B;
-  --rose: #D9386B;
-  --emerald: #16A34A;
-  --hero-grad: linear-gradient(125deg, #E0522D 0%, #D9386B 52%, #F59E0B 100%);
-  --shadow-sm: 0 3px 12px rgba(30, 27, 36, 0.05);
-  --shadow-md: 0 10px 28px rgba(224, 82, 45, 0.16);
-  --table-stripe: #FFF8EE;
+  --rose: #DB2777;
+  --emerald: #10B981;
+  --hero-grad: linear-gradient(125deg, #FF4D4D 0%, #F97316 50%, #DB2777 100%);
+  --shadow-sm: 0 3px 12px rgba(26, 22, 37, 0.05);
+  --shadow-md: 0 10px 28px rgba(255, 77, 77, 0.18);
+  --table-stripe: #FFF7F1;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #151318;
-  --surface: #201C26;
-  --surface-alt: #2A2432;
-  --border: #3B3345;
-  --text: #F5EFE6;
-  --muted: #C4BACF;
-  --primary: #F0704A;
-  --secondary: #2DD4BF;
+  --bg: #13101A;
+  --surface: #1D1827;
+  --surface-alt: #261F33;
+  --border: #3D314F;
+  --text: #FFF7F2;
+  --muted: #C8BBD4;
+  --primary: #FF5A5F;
+  --secondary: #FB923C;
   --accent: #FBBF24;
   --rose: #F472B6;
   --emerald: #34D399;
-  --hero-grad: linear-gradient(125deg, #B83A1D 0%, #9D2550 55%, #B45309 100%);
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-  --table-stripe: #26212D;
+  --hero-grad: linear-gradient(125deg, #E11D48 0%, #EA580C 52%, #BE185D 100%);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --table-stripe: #221C2E;
 }
 
 *,
@@ -401,7 +401,7 @@ html[data-theme="dark"] .leaflet-tile-pane {
   color: #1E1B24;
   padding: 0.6rem 0.85rem;
   border-radius: 10px;
-  border: 1px solid #E5D4C0;
+  border: 1px solid #FCD9C4;
   font-size: 0.78rem;
   max-inline-size: 275px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);

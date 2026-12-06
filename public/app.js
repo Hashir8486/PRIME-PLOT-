@@ -44,13 +44,13 @@
   function themePalette() {
     const dark = state.theme === "dark";
     return {
-      text: dark ? "#F5EFE6" : "#1E1B24",
-      muted: dark ? "#C4BACF" : "#5B5263",
-      grid: dark ? "rgba(255,255,255,0.10)" : "rgba(30,27,36,0.08)",
-      primary: dark ? "#F0704A" : "#E0522D",
-      secondary: dark ? "#2DD4BF" : "#0E9AA7",
+      text: dark ? "#FFF7F2" : "#1A1625",
+      muted: dark ? "#C8BBD4" : "#63566E",
+      grid: dark ? "rgba(255,255,255,0.10)" : "rgba(26,22,37,0.08)",
+      primary: dark ? "#FF5A5F" : "#E11D48",
+      secondary: dark ? "#FB923C" : "#F97316",
       accent: dark ? "#FBBF24" : "#F59E0B",
-      rose: dark ? "#F472B6" : "#D9386B",
+      rose: dark ? "#F472B6" : "#DB2777",
     };
   }
 
@@ -686,7 +686,7 @@
     const rSlice = getRadiusSlice();
     const zones = Array.from(new Set(merged.map((m) => m.zone))).sort();
     const pillars = state.data.meta.pillars;
-    const pColors = ["#E0522D", "#0E9AA7", "#16A34A", "#3B82F6", "#F59E0B"];
+    const pColors = ["#E11D48", "#F97316", "#F59E0B", "#DB2777", "#10B981"];
 
     upsertChart("chart-zone", {
       type: "bar",

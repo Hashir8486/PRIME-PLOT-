@@ -39,35 +39,35 @@ st.set_page_config(
 )
 
 THEME_TOKENS = {
-    "Light Vibrant": {
-        "bg": "#FFFBF5",
+    "Sunset Coral": {
+        "bg": "#FFFCF7",
         "surface": "#FFFFFF",
-        "surface_alt": "#FFF2E2",
-        "border": "#F0DFC8",
-        "text": "#1E1B24",
-        "muted": "#5E5666",
-        "primary": "#E0522D",
-        "secondary": "#0E9AA7",
+        "surface_alt": "#FFF3EB",
+        "border": "#FCD9C4",
+        "text": "#1A1625",
+        "muted": "#63566E",
+        "primary": "#E11D48",
+        "secondary": "#F97316",
         "accent": "#F59E0B",
-        "rose": "#D9386B",
-        "hero_grad": "linear-gradient(120deg, #E0522D 0%, #D9386B 52%, #F59E0B 100%)",
+        "rose": "#DB2777",
+        "hero_grad": "linear-gradient(125deg, #FF4D4D 0%, #F97316 50%, #DB2777 100%)",
         "plotly_template": "plotly_white",
         "map_tiles": "OpenStreetMap",
         "map_attr": "&copy; OpenStreetMap contributors",
         "dark_map_css": "",
     },
-    "Dark Twilight": {
-        "bg": "#151318",
-        "surface": "#201C26",
-        "surface_alt": "#2A2432",
-        "border": "#3B3345",
-        "text": "#F5EFE6",
-        "muted": "#BFB5C9",
-        "primary": "#F0704A",
-        "secondary": "#2DD4BF",
+    "Sunset Midnight": {
+        "bg": "#13101A",
+        "surface": "#1D1827",
+        "surface_alt": "#261F33",
+        "border": "#3D314F",
+        "text": "#FFF7F2",
+        "muted": "#C8BBD4",
+        "primary": "#FF5A5F",
+        "secondary": "#FB923C",
         "accent": "#FBBF24",
         "rose": "#F472B6",
-        "hero_grad": "linear-gradient(120deg, #B83A1D 0%, #9D2550 55%, #B45309 100%)",
+        "hero_grad": "linear-gradient(125deg, #E11D48 0%, #EA580C 52%, #BE185D 100%)",
         "plotly_template": "plotly_dark",
         "map_tiles": "OpenStreetMap",
         "map_attr": "&copy; OpenStreetMap contributors",
@@ -117,7 +117,7 @@ def inject_theme_css(tokens: dict[str, str]) -> None:
             padding: 1.6rem 2rem;
             margin-bottom: 1.2rem;
             color: #FFFFFF;
-            box-shadow: 0 10px 28px rgba(224, 82, 45, 0.18);
+            box-shadow: 0 10px 28px rgba(255, 77, 77, 0.18);
         }}
         .jaipur-hero h1 {{
             margin: 0 0 0.35rem 0;
@@ -374,7 +374,7 @@ def main() -> None:
 
     # Initialize session state defaults
     if "theme_mode" not in st.session_state:
-        st.session_state["theme_mode"] = "Light Vibrant"
+        st.session_state["theme_mode"] = "Sunset Coral"
     if "crime_df" not in st.session_state:
         st.session_state["crime_df"] = None
         st.session_state["crime_join_col"] = ""
@@ -388,8 +388,8 @@ def main() -> None:
         st.caption("Jaipur Neighborhood Explorer")
         theme_choice = st.radio(
             "Theme Appearance",
-            options=["Light Vibrant", "Dark Twilight"],
-            index=0 if st.session_state["theme_mode"] == "Light Vibrant" else 1,
+            options=["Sunset Coral", "Sunset Midnight"],
+            index=0 if st.session_state["theme_mode"] == "Sunset Coral" else 1,
             horizontal=True,
         )
         st.session_state["theme_mode"] = theme_choice
@@ -523,7 +523,7 @@ def main() -> None:
                 map_tiles=tokens["map_tiles"],
                 map_attr=tokens["map_attr"],
                 cluster_profiles=cluster_out["cluster_profiles"],
-                dark_mode=(theme_choice == "Dark Twilight"),
+                dark_mode=(theme_choice == "Sunset Midnight"),
             )
             st_folium(fmap, use_container_width=True, height=530, returned_objects=[])
 
@@ -759,7 +759,7 @@ def main() -> None:
                 orientation="h",
                 text="Count",
                 color="Count",
-                color_continuous_scale=["#F59E0B", "#E0522D", "#D9386B"],
+                color_continuous_scale=["#FBBF24", "#F97316", "#DB2777"],
                 template=tokens["plotly_template"],
                 title=f"Top OSM Venue Categories within {radius_meters:,}m of {inspect_one} ({len(one_venues)} POIs)",
             )
@@ -779,7 +779,7 @@ def main() -> None:
             y="Mean POIs",
             color="Livability Pillar",
             barmode="group",
-            color_discrete_sequence=["#E0522D", "#0E9AA7", "#16A34A", "#3B82F6", "#F59E0B"],
+            color_discrete_sequence=["#E11D48", "#F97316", "#F59E0B", "#DB2777", "#10B981"],
             template=tokens["plotly_template"],
             title=f"Mean Essential Amenities per Locality ({radius_meters:,}m) Across Jaipur Zones",
         )
