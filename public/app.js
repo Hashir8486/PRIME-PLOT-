@@ -158,7 +158,8 @@
     if (focusIt) target.focus();
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (tabId === "tab-map" && map) {
-      setTimeout(() => map.invalidateSize(), 60);
+      requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+      setTimeout(() => map.invalidateSize({ pan: false }), 60);
     }
     Object.values(charts).forEach((ch) => {
       if (ch) {
@@ -189,7 +190,11 @@
 
   function initMap() {
     const [lat, lon] = state.data.meta.center;
-    map = L.map("jaipur-map", { zoomControl: true }).setView([lat, lon], 11.5);
+    map = L.map("jaipur-map", {
+      zoomControl: true,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
+    }).setView([lat, lon], 11.75);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 18,
@@ -203,6 +208,14 @@
     }
 
     markersLayer = L.layerGroup().addTo(map);
+
+    const mapEl = document.getElementById("jaipur-map");
+    if (mapEl && typeof ResizeObserver !== "undefined") {
+      const mapRo = new ResizeObserver(() => {
+        if (map) map.invalidateSize({ pan: false });
+      });
+      mapRo.observe(mapEl);
+    }
   }
 
   function flyToLocality(name) {
@@ -230,10 +243,17 @@
     showToast(`Focused ${loc.name} (${loc.zone})`);
   }
 
-  function fitMapToLocalities(items) {
+  function fitMapToLocalities(items, animate = true) {
     if (!map || !items.length) return;
     const bounds = L.latLngBounds(items.map((r) => [r.lat, r.lon]));
-    map.fitBounds(bounds.pad(0.18), { animate: true, maxZoom: 13.5 });
+    const mapEl = document.getElementById("jaipur-map");
+    const wideMap = mapEl && mapEl.clientWidth >= 600;
+    map.fitBounds(bounds, {
+      paddingTopLeft: wideMap ? [175, 28] : [28, 28],
+      paddingBottomRight: [28, 32],
+      animate,
+      maxZoom: 13.5,
+    });
   }
 
   function toggleCompareLocality(name) {
@@ -1989,6 +2009,12 @@
     setupCompareControls();
     setupCrimeHandlers();
     renderAll();
+    requestAnimationFrame(() => {
+      if (map) {
+        map.invalidateSize({ pan: false });
+        fitMapToLocalities(getFilteredLocalities(getMergedLocalities()), false);
+      }
+    });
   }
 
   boot().catch((err) => {

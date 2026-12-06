@@ -1044,6 +1044,9 @@ html[data-theme="light"] .pill-toggle {
 
 .map-frame-wrap {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: clamp(460px, 60dvh, 620px);
   border: 1px solid var(--border);
   border-radius: 22px;
   overflow: clip;
@@ -1051,8 +1054,10 @@ html[data-theme="light"] .pill-toggle {
 }
 
 .map-canvas {
+  flex: 1 1 auto;
   inline-size: 100%;
-  block-size: clamp(400px, 56dvh, 560px);
+  block-size: 100%;
+  min-block-size: clamp(460px, 60dvh, 620px);
   display: block;
 }
 
@@ -1092,18 +1097,22 @@ html[data-theme="dark"] .leaflet-popup-tip {
 
 .map-legend {
   position: absolute;
-  inset-block-end: 14px;
-  inset-inline-start: 14px;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
   z-index: 500;
   background: var(--surface-strong);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--text);
-  padding: 0.6rem 0.88rem;
-  border-radius: 16px;
+  padding: 0.48rem 0.72rem;
+  border-radius: 14px;
   border: 1px solid var(--border);
-  font-size: 0.76rem;
-  max-inline-size: 270px;
+  font-size: 0.72rem;
+  line-height: 1.32;
+  max-inline-size: min(215px, calc(100% - 120px));
+  max-block-size: 175px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-sm);
 }
 
@@ -1977,6 +1986,11 @@ tbody tr:hover {
 @media (max-width: 1100px) {
   .map-spotlight-grid {
     grid-template-columns: 1fr;
+  }
+
+  .map-frame-wrap,
+  .map-canvas {
+    min-block-size: clamp(380px, 52dvh, 500px);
   }
 }
 
