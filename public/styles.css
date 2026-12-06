@@ -838,10 +838,110 @@ html[data-theme="light"] .pill-toggle {
   gap: 0.75rem;
 }
 
+.hero-globe-stage {
+  position: relative;
+  inline-size: 220px;
+  block-size: 220px;
+  perspective: 720px;
+  display: grid;
+  place-items: center;
+}
+
 .hero-globe-svg {
   max-inline-size: 100%;
   block-size: auto;
-  opacity: 0.9;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.hero-globe-axis {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-16deg);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.globe-meridian {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+}
+
+.globe-meridian--a {
+  transform: rotateY(0deg);
+}
+
+.globe-meridian--b {
+  transform: rotateY(60deg);
+}
+
+.globe-meridian--c {
+  transform: rotateY(120deg);
+}
+
+.globe-orbit-ring {
+  transform-origin: 120px 120px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .globe-meridian {
+    animation: globeRevolveY 16s linear infinite;
+  }
+
+  .globe-meridian--b {
+    animation-delay: -5.33s;
+  }
+
+  .globe-meridian--c {
+    animation-delay: -10.66s;
+  }
+
+  .globe-orbit-ring {
+    animation: globeSpinZ 26s linear infinite;
+  }
+}
+
+.hero-globe-stage.is-paused .globe-meridian,
+.hero-globe-stage.is-paused .globe-orbit-ring {
+  animation-play-state: paused;
+}
+
+@keyframes globeRevolveY {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+@keyframes globeSpinZ {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.globe-pause-btn {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  z-index: 2;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 24, 0.58);
+  color: var(--muted);
+  opacity: 0.55;
+  transition: opacity 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.globe-pause-btn:hover,
+.globe-pause-btn:focus-visible {
+  opacity: 1;
+  color: #FFFFFF;
+  border-color: rgba(249, 115, 22, 0.55);
 }
 
 .quick-jump {
@@ -878,7 +978,7 @@ html[data-theme="light"] .pill-toggle {
     grid-template-columns: 1fr;
   }
 
-  .hero-globe-svg {
+  .hero-globe-stage {
     display: none;
   }
 

@@ -1676,6 +1676,21 @@
 
     const heroExplore = document.getElementById("hero-explore-btn");
     if (heroExplore) heroExplore.addEventListener("click", () => navigateToTab("tab-map"));
+
+    const globeStage = document.getElementById("hero-globe-stage");
+    const globePauseBtn = document.getElementById("globe-pause-btn");
+    if (globeStage && globePauseBtn) {
+      globePauseBtn.addEventListener("click", () => {
+        const paused = globeStage.classList.toggle("is-paused");
+        const pauseIcon = globePauseBtn.querySelector(".icon-pause");
+        const playIcon = globePauseBtn.querySelector(".icon-play");
+        if (pauseIcon) pauseIcon.hidden = paused;
+        if (playIcon) playIcon.hidden = !paused;
+        const nextLabel = paused ? "Play globe rotation" : "Pause globe rotation";
+        globePauseBtn.setAttribute("aria-label", nextLabel);
+        globePauseBtn.title = nextLabel;
+      });
+    }
   }
 
   async function boot() {

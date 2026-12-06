@@ -246,19 +246,50 @@
           </div>
 
           <div class="hero-visual-col">
-            <svg class="hero-globe-svg" aria-hidden="true" viewBox="0 0 240 240" width="230" height="230" fill="none">
-              <circle cx="120" cy="120" r="102" stroke="rgba(148,163,184,0.20)" stroke-width="1" />
-              <circle cx="120" cy="120" r="78" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="3 4" />
-              <ellipse cx="120" cy="120" rx="102" ry="38" stroke="rgba(148,163,184,0.18)" stroke-width="1" />
-              <ellipse cx="120" cy="120" rx="102" ry="70" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
-              <ellipse cx="120" cy="120" rx="46" ry="102" stroke="rgba(148,163,184,0.18)" stroke-width="1" />
-              <ellipse cx="120" cy="120" rx="78" ry="102" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
-              <line x1="18" y1="120" x2="222" y2="120" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
-              <line x1="120" y1="18" x2="120" y2="222" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
-              <circle cx="72" cy="84" r="4" fill="#F97316" opacity="0.85" />
-              <circle cx="164" cy="108" r="3.5" fill="#60A5FA" opacity="0.85" />
-              <circle cx="132" cy="158" r="3" fill="#FB923C" opacity="0.8" />
-            </svg>
+            <div class="hero-globe-stage" id="hero-globe-stage">
+              <svg class="hero-globe-svg hero-globe-base" aria-hidden="true" viewBox="0 0 240 240" width="220" height="220" fill="none">
+                <circle cx="120" cy="120" r="102" stroke="rgba(148,163,184,0.26)" stroke-width="1.1" />
+                <circle class="globe-orbit-ring" cx="120" cy="120" r="90" stroke="rgba(249,115,22,0.22)" stroke-width="1" stroke-dasharray="4 6" />
+                <ellipse cx="120" cy="120" rx="102" ry="34" stroke="rgba(148,163,184,0.18)" stroke-width="1" />
+                <ellipse cx="120" cy="120" rx="102" ry="68" stroke="rgba(148,163,184,0.13)" stroke-width="1" />
+                <line x1="18" y1="120" x2="222" y2="120" stroke="rgba(148,163,184,0.15)" stroke-width="1" />
+                <line x1="120" y1="18" x2="120" y2="222" stroke="rgba(148,163,184,0.15)" stroke-width="1" />
+              </svg>
+
+              <div class="hero-globe-axis" aria-hidden="true">
+                <svg class="hero-globe-svg globe-meridian globe-meridian--a" viewBox="0 0 240 240" width="220" height="220" fill="none">
+                  <circle cx="120" cy="120" r="101" stroke="rgba(148,163,184,0.20)" stroke-width="1" />
+                  <circle cx="52" cy="74" r="3.8" fill="#F97316" opacity="0.9" />
+                  <circle cx="182" cy="156" r="3.4" fill="#60A5FA" opacity="0.9" />
+                </svg>
+                <svg class="hero-globe-svg globe-meridian globe-meridian--b" viewBox="0 0 240 240" width="220" height="220" fill="none">
+                  <circle cx="120" cy="120" r="101" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="5 5" />
+                  <circle cx="168" cy="76" r="3.5" fill="#FB923C" opacity="0.88" />
+                  <circle cx="74" cy="166" r="3.2" fill="#60A5FA" opacity="0.85" />
+                </svg>
+                <svg class="hero-globe-svg globe-meridian globe-meridian--c" viewBox="0 0 240 240" width="220" height="220" fill="none">
+                  <circle cx="120" cy="120" r="101" stroke="rgba(96,165,250,0.20)" stroke-width="1" />
+                  <circle cx="120" cy="36" r="3" fill="#FF7A1A" opacity="0.9" />
+                  <circle cx="196" cy="120" r="3.6" fill="#FB923C" opacity="0.85" />
+                </svg>
+              </div>
+
+              <button
+                type="button"
+                class="globe-pause-btn"
+                id="globe-pause-btn"
+                aria-label="Pause globe rotation"
+                title="Pause globe rotation"
+              >
+                <svg class="ui-icon icon-pause" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+                  <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                  <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+                </svg>
+                <svg class="ui-icon icon-play" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" hidden>
+                  <polygon points="7 5 19 12 7 19 7 5"></polygon>
+                </svg>
+              </button>
+            </div>
 
             <form id="quick-jump-form" class="quick-jump" role="search" aria-label="Jump to a Jaipur locality">
               <label for="quick-jump-input" class="visually-hidden">Search and jump to a Jaipur locality</label>
