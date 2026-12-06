@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.vercel/
+.ipynb_checkpoints/
+Capstone_Project_The_Battle_of_the_Neighborhoods_London_Neighborhood_Clustering.ipynb

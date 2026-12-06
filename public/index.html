@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRIME PLOT — Jaipur Neighborhood Clustering &amp; Livability Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Explorer Controls">
+      <div class="brand-block">
+        <div class="brand-title">🏰 PRIME PLOT</div>
+        <p class="brand-sub">Jaipur Neighborhood Explorer</p>
+      </div>
+
+      <fieldset class="control-group">
+        <legend>Theme Appearance</legend>
+        <div class="segmented" role="group" aria-label="Theme Appearance">
+          <button type="button" class="seg-btn is-active" data-theme-choice="light" aria-pressed="true">☀️ Light Vibrant</button>
+          <button type="button" class="seg-btn" data-theme-choice="dark" aria-pressed="false">🌙 Dark Twilight</button>
+        </div>
+      </fieldset>
+
+      <div class="control-group">
+        <label for="radius-slider" class="control-label">
+          <span>Catchment Radius</span>
+          <strong id="radius-value">1,500 m</strong>
+        </label>
+        <input id="radius-slider" type="range" min="500" max="2500" step="250" value="1500">
+        <p class="control-hint">Haversine POI distance around each neighborhood.</p>
+      </div>
+
+      <div class="control-group">
+        <label for="k-slider" class="control-label">
+          <span>K-Means Clusters (K)</span>
+          <strong id="k-value">6</strong>
+        </label>
+        <input id="k-slider" type="range" min="3" max="8" step="1" value="6">
+      </div>
+
+      <div class="control-group">
+        <label for="color-by-select" class="control-label">
+          <span>Map Marker Coloring</span>
+        </label>
+        <select id="color-by-select" class="select-input">
+          <option value="cluster" selected>Cluster</option>
+          <option value="zone">Geographic Zone</option>
+          <option value="readiness">Amenity Readiness</option>
+        </select>
+      </div>
+
+      <div class="control-group toggle-row">
+        <label for="wards-toggle" class="control-label-inline">Show JMC Municipal Wards</label>
+        <input id="wards-toggle" type="checkbox" checked class="switch-input">
+      </div>
+
+      <fieldset class="control-group">
+        <legend>Filter Geographic Zones</legend>
+        <div id="zone-filters" class="pill-filter-group"></div>
+      </fieldset>
+
+      <fieldset class="control-group">
+        <legend>Filter Clusters</legend>
+        <div id="cluster-filters" class="pill-filter-group"></div>
+      </fieldset>
+
+      <p class="sidebar-footer">Data: OpenStreetMap Overpass POIs, Nominatim &amp; DataMeet JMC Wards</p>
+    </aside>
+
+    <main id="main-content" class="main-area" tabindex="-1">
+      <header class="hero-banner">
+        <h1>PRIME PLOT</h1>
+        <p id="hero-summary">
+          <strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Loading Jaipur urban intelligence...
+        </p>
+      </header>
+
+      <section aria-label="Summary Metrics" class="kpi-grid" id="kpi-grid"></section>
+
+      <div class="tabs-shell">
+        <div class="tablist" role="tablist" aria-label="PRIME PLOT Views">
+          <button type="button" role="tab" id="tab-map" aria-selected="true" tabindex="0">🗺️ Interactive Cluster Map</button>
+          <button type="button" role="tab" id="tab-finder" aria-selected="false" tabindex="-1">🧭 Relocation Finder</button>
+          <button type="button" role="tab" id="tab-compare" aria-selected="false" tabindex="-1">⚖️ Compare &amp; Top-10 Venues</button>
+          <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">📊 Zone Analytics &amp; Crime CSV</button>
+        </div>
+
+        <!-- TAB 1: Interactive Cluster Map -->
+        <section role="tabpanel" id="panel-map" aria-labelledby="tab-map" class="tab-panel">
+          <div class="panel-inner">
+            <div class="map-frame-wrap">
+              <div id="jaipur-map" class="map-canvas" role="region" aria-label="Interactive Jaipur Neighborhood Cluster Map"></div>
+              <div id="map-legend" class="map-legend" aria-live="polite"></div>
+            </div>
+
+            <h2 class="section-heading">Cluster Archetypes Summary</h2>
+            <div id="cluster-cards" class="cluster-grid"></div>
+
+            <h2 class="section-heading">Neighborhood Explorer Table</h2>
+            <div tabindex="0" role="region" aria-labelledby="explorer-table-cap" class="table-wrapper">
+              <table>
+                <caption id="explorer-table-cap" class="visually-hidden">Jaipur Neighborhood Explorer Table</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Neighborhood</th>
+                    <th scope="col">Zone</th>
+                    <th scope="col">Police Zone</th>
+                    <th scope="col">Cluster</th>
+                    <th scope="col">Archetype</th>
+                    <th scope="col">POIs</th>
+                    <th scope="col">Readiness</th>
+                    <th scope="col">1st Venue</th>
+                    <th scope="col">2nd Venue</th>
+                    <th scope="col">3rd Venue</th>
+                    <th scope="col" class="safety-col" hidden>Safety Index</th>
+                  </tr>
+                </thead>
+                <tbody id="explorer-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Relocation Finder -->
+        <section role="tabpanel" id="panel-finder" aria-labelledby="tab-finder" class="tab-panel" hidden>
+          <div class="panel-inner">
+            <h2 class="section-heading">Tune Your Jaipur Lifestyle Priorities</h2>
+            <p class="section-desc">Adjust importance weights (0–10) or pick a preset profile to rank Jaipur neighborhoods live.</p>
+
+            <div class="preset-row" role="group" aria-label="Relocation Presets">
+              <button type="button" class="btn-outline" data-preset="family">👨‍👩‍👧 Family with Kids</button>
+              <button type="button" class="btn-outline" data-preset="pro">💼 Young Professional</button>
+              <button type="button" class="btn-outline" data-preset="peaceful">🌿 Peaceful &amp; Healthcare</button>
+              <button type="button" class="btn-outline" data-preset="balanced">⚖️ Balanced All-Rounder</button>
+            </div>
+
+            <div id="finder-sliders" class="finder-sliders-grid"></div>
+
+            <div id="safety-weight-wrap" class="safety-weight-box" hidden>
+              <label for="safety-weight-slider" class="control-label">
+                <span>Crime Safety Weight (from loaded Zone CSV)</span>
+                <strong id="safety-weight-value">20%</strong>
+              </label>
+              <input id="safety-weight-slider" type="range" min="0" max="50" step="5" value="20">
+            </div>
+
+            <div id="podium-grid" class="podium-grid"></div>
+
+            <div class="chart-card">
+              <h3>Top Matching Jaipur Neighborhoods (Weighted Score)</h3>
+              <div class="chart-box chart-tall"><canvas id="chart-finder" aria-label="Top Matching Jaipur Neighborhoods Chart"></canvas></div>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="finder-table-cap" class="table-wrapper">
+              <table>
+                <caption id="finder-table-cap" class="visually-hidden">Ranked Relocation Matches</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Neighborhood</th>
+                    <th scope="col">Zone</th>
+                    <th scope="col">Match Score</th>
+                    <th scope="col">Readiness</th>
+                    <th scope="col">POIs</th>
+                    <th scope="col">Health</th>
+                    <th scope="col">Edu</th>
+                    <th scope="col">Green</th>
+                    <th scope="col">Transit</th>
+                    <th scope="col">Retail</th>
+                    <th scope="col">Archetype</th>
+                  </tr>
+                </thead>
+                <tbody id="finder-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Compare & Top-10 Venues -->
+        <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" class="tab-panel" hidden>
+          <div class="panel-inner">
+            <h2 class="section-heading">Side-by-Side Neighborhood Comparison</h2>
+            <p class="section-desc">Select 2 to 4 localities to compare livability pillars on a radar chart.</p>
+            <div id="compare-selector" class="compare-selector"></div>
+
+            <div class="two-col-grid">
+              <div class="chart-card">
+                <h3>Normalized Pillar Strength (0–100 Relative to City Leader)</h3>
+                <div class="chart-box chart-radar"><canvas id="chart-radar" aria-label="Neighborhood Radar Comparison"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Key Metrics Comparison</h3>
+                <div tabindex="0" role="region" aria-labelledby="compare-table-cap" class="table-wrapper">
+                  <table>
+                    <caption id="compare-table-cap" class="visually-hidden">Side-by-Side Metrics</caption>
+                    <thead id="compare-thead"></thead>
+                    <tbody id="compare-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <h2 class="section-heading">Top-10 Most Common Venues Explorer</h2>
+            <div class="filter-bar">
+              <label for="venue-search" class="visually-hidden">Filter by neighborhood or venue keyword</label>
+              <input id="venue-search" type="search" class="text-input" placeholder="Filter by neighborhood or venue keyword (e.g. Raja Park or Cafe)...">
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="top10-table-cap" class="table-wrapper">
+              <table>
+                <caption id="top10-table-cap" class="visually-hidden">Top-10 Most Common Venues per Locality</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Neighborhood</th>
+                    <th scope="col">Zone</th>
+                    <th scope="col">Cluster</th>
+                    <th scope="col">1st</th>
+                    <th scope="col">2nd</th>
+                    <th scope="col">3rd</th>
+                    <th scope="col">4th</th>
+                    <th scope="col">5th</th>
+                    <th scope="col">6th</th>
+                    <th scope="col">7th</th>
+                    <th scope="col">8th</th>
+                    <th scope="col">9th</th>
+                    <th scope="col">10th</th>
+                  </tr>
+                </thead>
+                <tbody id="top10-tbody"></tbody>
+              </table>
+            </div>
+
+            <h2 class="section-heading">Full OSM Category Breakdown by Locality</h2>
+            <div class="filter-bar">
+              <label for="inspect-locality" class="control-label-inline">Inspect locality:</label>
+              <select id="inspect-locality" class="select-input compact-select"></select>
+            </div>
+            <div class="chart-card">
+              <h3 id="inspect-title">Top OSM Venue Categories</h3>
+              <div class="chart-box chart-tall"><canvas id="chart-category" aria-label="Locality OSM Category Breakdown"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Zone Analytics & Crime CSV -->
+        <section role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" class="tab-panel" hidden>
+          <div class="panel-inner">
+            <h2 class="section-heading">Zone-Level Amenity Density &amp; Clustering Diagnostics</h2>
+            <div class="chart-card">
+              <h3>Mean Essential Amenities per Locality by Jaipur Zone</h3>
+              <div class="chart-box chart-med"><canvas id="chart-zone" aria-label="Zone Amenity Breakdown"></canvas></div>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="chart-card">
+                <h3>Elbow Method (Inertia vs. K)</h3>
+                <div class="chart-box"><canvas id="chart-elbow" aria-label="Elbow Inertia Curve"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Silhouette Score vs. K</h3>
+                <div class="chart-box"><canvas id="chart-silhouette" aria-label="Silhouette Score Curve"></canvas></div>
+              </div>
+            </div>
+
+            <h2 class="section-heading">Optional Jaipur Police Zone Crime CSV Import</h2>
+            <div class="info-banner">
+              Jaipur does not publish public ward/colony crime CSVs. Upload your own CSV with a <code>Police_Zone</code> (<code>North</code>, <code>South</code>, <code>East</code>, <code>West</code>) or <code>Zone</code> column to integrate a Safety Index across PRIME PLOT. All parsing runs locally in your browser.
+            </div>
+
+            <div class="csv-controls">
+              <label class="btn-primary file-btn">
+                <span>📂 Upload Crime CSV</span>
+                <input id="crime-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
+              </label>
+              <button type="button" id="download-template-btn" class="btn-outline">⬇️ Download CSV Template</button>
+              <button type="button" id="load-sample-crime-btn" class="btn-outline">🧪 Load Illustrative Sample Data</button>
+              <button type="button" id="clear-crime-btn" class="btn-outline" hidden>✕ Clear Crime Data</button>
+            </div>
+
+            <div id="crime-status" class="crime-status" role="status" aria-live="polite"></div>
+
+            <div id="crime-results" class="two-col-grid" hidden>
+              <div class="chart-card">
+                <h3>Total Reported Incidents by Zone</h3>
+                <div class="chart-box"><canvas id="chart-crime" aria-label="Zone Crime Breakdown"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Zone Safety Index Summary</h3>
+                <div tabindex="0" role="region" aria-labelledby="crime-table-cap" class="table-wrapper">
+                  <table>
+                    <caption id="crime-table-cap" class="visually-hidden">Zone Crime Summary</caption>
+                    <thead id="crime-thead"></thead>
+                    <tbody id="crime-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-footer">
+        <strong>PRIME PLOT</strong> · Jaipur Neighborhood Clustering &amp; Livability Explorer · OpenStreetMap Overpass API + Nominatim + DataMeet
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

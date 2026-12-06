@@ -1,0 +1,33 @@
+Neighborhood,Zone,Police_Zone,Latitude,Longitude,Geocode_Source
+C-Scheme,Central / Heritage,South,26.9055,75.7965,Curated Fallback
+Civil Lines,Central / Heritage,West,26.909678,75.781249,Nominatim
+Bani Park,Central / Heritage,West,26.931655,75.795801,Nominatim
+Bapu Nagar,Central / Heritage,East,26.885074,75.800958,Nominatim
+Ashok Nagar,Central / Heritage,South,26.9089,75.8035,Curated Fallback
+Lal Kothi,Central / Heritage,East,26.881456,75.799129,Nominatim
+MI Road,Central / Heritage,North,26.916604,75.806991,Nominatim
+Johari Bazaar,Central / Heritage,North,26.9201,75.8266,Curated Fallback
+Mansarovar,South,South,26.875608,75.750907,Nominatim
+Malviya Nagar,South,East,26.859367,75.809809,Nominatim
+Jagatpura,South,East,26.82813,75.844636,Nominatim
+Pratap Nagar,South,East,26.806636,75.827838,Nominatim
+Sanganer,South,East,26.814622,75.773187,Nominatim
+Durgapura,South,South,26.855093,75.787016,Nominatim
+Shyam Nagar,South,South,26.896477,75.770628,Nominatim
+Sodala,South,South,26.902037,75.773594,Nominatim
+Mahesh Nagar,South,South,26.880686,75.780755,Nominatim
+Sitapura,South,East,26.776503,75.835468,Nominatim
+Raja Park,East,East,26.89664,75.827107,Nominatim
+Jawahar Nagar,East,East,26.893043,75.836196,Nominatim
+Tilak Nagar,East,East,26.890235,75.824723,Nominatim
+Bajaj Nagar,East,East,26.870574,75.803326,Nominatim
+Transport Nagar,East,East,26.9126,75.840617,Nominatim
+Vaishali Nagar,West,West,26.90957,75.739173,Nominatim
+Jhotwara,West,West,26.958586,75.752769,Nominatim
+Chitrakoot,West,West,26.901411,75.737784,Nominatim
+Nirman Nagar,West,South,26.883457,75.747625,Nominatim
+Vidyadhar Nagar,West,North,26.960785,75.77481,Nominatim
+Murlipura,West,West,26.97773,75.765712,Nominatim
+Shastri Nagar,North,North,26.946041,75.802314,Nominatim
+Amer,North,North,26.988514,75.859485,Nominatim
+Brahmpuri,North,North,26.934513,75.822497,Nominatim

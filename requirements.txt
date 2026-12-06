@@ -1,0 +1,17 @@
+pandas>=2.2,<3.0
+numpy>=1.26,<3.0
+scipy>=1.11
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+geopy>=2.4
+folium>=0.16
+scikit-learn>=1.4
+matplotlib>=3.8
+jupyter>=1.0
+ipykernel>=6.29
+nbconvert>=7.16
+nbformat>=5.10
+streamlit>=1.40
+streamlit-folium>=0.23
+plotly>=5.24
