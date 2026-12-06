@@ -1682,9 +1682,7 @@
 
   function setupHeroGlobe3D() {
     const canvas = document.getElementById("hero-globe-canvas");
-    const stage = document.getElementById("hero-globe-stage");
-    const pauseBtn = document.getElementById("globe-pause-btn");
-    if (!canvas || !stage) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -1732,25 +1730,13 @@
     }));
 
     const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-    let userPaused = Boolean(motionQuery && motionQuery.matches);
+    let reducedMotion = Boolean(motionQuery && motionQuery.matches);
     let yaw = 0.8;
     let pitch = 0.34;
     let dragging = false;
     let dragX = 0;
     let dragY = 0;
     let rafId = null;
-
-    function syncPauseUi() {
-      stage.classList.toggle("is-paused", userPaused);
-      if (!pauseBtn) return;
-      const pauseIcon = pauseBtn.querySelector(".icon-pause");
-      const playIcon = pauseBtn.querySelector(".icon-play");
-      if (pauseIcon) pauseIcon.hidden = userPaused;
-      if (playIcon) playIcon.hidden = !userPaused;
-      const label = userPaused ? "Play globe rotation" : "Pause globe rotation";
-      pauseBtn.setAttribute("aria-label", label);
-      pauseBtn.title = label;
-    }
 
     function project(x0, y0, z0) {
       const cyRot = Math.cos(yaw);
@@ -1911,11 +1897,11 @@
     }
 
     function tick() {
-      if (!userPaused && !dragging && !document.hidden) {
+      if (!reducedMotion && !dragging && !document.hidden) {
         yaw += 0.0052;
       }
       renderFrame();
-      if (!userPaused || dragging) {
+      if (!reducedMotion || dragging) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = null;
@@ -1924,15 +1910,6 @@
 
     function startLoop() {
       if (rafId === null) rafId = requestAnimationFrame(tick);
-    }
-
-    if (pauseBtn) {
-      pauseBtn.addEventListener("click", () => {
-        userPaused = !userPaused;
-        syncPauseUi();
-        if (userPaused) renderFrame();
-        else startLoop();
-      });
     }
 
     canvas.addEventListener("pointerdown", (e) => {
@@ -1966,20 +1943,18 @@
 
     if (motionQuery && typeof motionQuery.addEventListener === "function") {
       motionQuery.addEventListener("change", (e) => {
-        userPaused = e.matches;
-        syncPauseUi();
-        if (userPaused) renderFrame();
+        reducedMotion = e.matches;
+        if (reducedMotion) renderFrame();
         else startLoop();
       });
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !userPaused) startLoop();
+      if (!document.hidden && !reducedMotion) startLoop();
     });
 
-    syncPauseUi();
     renderFrame();
-    if (!userPaused) startLoop();
+    if (!reducedMotion) startLoop();
   }
 
   async function boot() {

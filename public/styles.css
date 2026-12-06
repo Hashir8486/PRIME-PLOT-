@@ -859,33 +859,6 @@ html[data-theme="light"] .pill-toggle {
   cursor: grabbing;
 }
 
-.globe-pause-btn {
-  position: absolute;
-  inset-block-end: 6px;
-  inset-inline-end: 6px;
-  z-index: 2;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 26px;
-  block-size: 26px;
-  padding: 0;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(10, 14, 24, 0.58);
-  color: var(--muted);
-  opacity: 0.55;
-  transition: opacity 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-}
-
-.globe-pause-btn:hover,
-.globe-pause-btn:focus-visible {
-  opacity: 1;
-  color: #FFFFFF;
-  border-color: rgba(249, 115, 22, 0.55);
-}
-
 .quick-jump {
   display: flex;
   align-items: center;
