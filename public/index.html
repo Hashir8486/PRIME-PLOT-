@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PRIME PLOT — Jaipur Neighborhood Clustering &amp; Livability Explorer</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -14,7 +17,10 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Explorer Controls">
       <div class="brand-block">
-        <div class="brand-title">🏰 PRIME PLOT</div>
+        <div class="brand-row">
+          <div class="brand-title">🏰 PRIME PLOT</div>
+          <span class="live-badge">LIVE</span>
+        </div>
         <p class="brand-sub">Jaipur Neighborhood Explorer</p>
       </div>
 
@@ -32,6 +38,11 @@
           <strong id="radius-value">1,500 m</strong>
         </label>
         <input id="radius-slider" type="range" min="500" max="2500" step="250" value="1500">
+        <div class="chip-row" role="group" aria-label="Radius presets">
+          <button type="button" class="mini-chip" data-radius-preset="500">500m Walk</button>
+          <button type="button" class="mini-chip is-selected" data-radius-preset="1500">1.5km Area</button>
+          <button type="button" class="mini-chip" data-radius-preset="2500">2.5km Zone</button>
+        </div>
         <p class="control-hint">Haversine POI distance around each neighborhood.</p>
       </div>
 
@@ -69,15 +80,27 @@
         <div id="cluster-filters" class="pill-filter-group"></div>
       </fieldset>
 
+      <button type="button" id="reset-filters-btn" class="btn-outline btn-sm">↺ Reset All Filters</button>
+
       <p class="sidebar-footer">Data: OpenStreetMap Overpass POIs, Nominatim &amp; DataMeet JMC Wards</p>
     </aside>
 
     <main id="main-content" class="main-area" tabindex="-1">
       <header class="hero-banner">
-        <h1>PRIME PLOT</h1>
-        <p id="hero-summary">
-          <strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Loading Jaipur urban intelligence...
-        </p>
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h1>PRIME PLOT</h1>
+            <p id="hero-summary">
+              <strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Loading Jaipur urban intelligence...
+            </p>
+          </div>
+          <form id="quick-jump-form" class="quick-jump" role="search" aria-label="Jump to a Jaipur locality">
+            <label for="quick-jump-input" class="visually-hidden">Search and jump to a Jaipur locality</label>
+            <input id="quick-jump-input" list="jaipur-locality-list" type="search" class="jump-input" placeholder="Quick jump (e.g. Vaishali Nagar)..." autocomplete="off">
+            <datalist id="jaipur-locality-list"></datalist>
+            <button type="submit" class="btn-primary">Locate</button>
+          </form>
+        </div>
       </header>
 
       <section aria-label="Summary Metrics" class="kpi-grid" id="kpi-grid"></section>
@@ -93,27 +116,42 @@
         <!-- TAB 1: Interactive Cluster Map -->
         <section role="tabpanel" id="panel-map" aria-labelledby="tab-map" class="tab-panel">
           <div class="panel-inner">
-            <div class="map-frame-wrap">
-              <div id="jaipur-map" class="map-canvas" role="region" aria-label="Interactive Jaipur Neighborhood Cluster Map"></div>
-              <div id="map-legend" class="map-legend" aria-live="polite"></div>
+            <div class="map-spotlight-grid">
+              <div class="map-frame-wrap">
+                <div id="jaipur-map" class="map-canvas" role="region" aria-label="Interactive Jaipur Neighborhood Cluster Map"></div>
+                <div id="map-legend" class="map-legend" aria-live="polite"></div>
+                <button type="button" id="reset-zoom-btn" class="map-reset-btn" title="Fit all visible localities">⌖ Reset View</button>
+              </div>
+
+              <aside id="map-spotlight" class="spotlight-card" aria-label="Selected Locality Spotlight"></aside>
             </div>
 
-            <h2 class="section-heading">Cluster Archetypes Summary</h2>
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">Cluster Archetypes Summary</h2>
+                <p class="section-desc">Hover a card to highlight on the map, or click <strong>Focus on Map</strong> to zoom into that cluster.</p>
+              </div>
+            </div>
             <div id="cluster-cards" class="cluster-grid"></div>
 
-            <h2 class="section-heading">Neighborhood Explorer Table</h2>
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">Neighborhood Explorer Table</h2>
+                <p class="section-desc">Click any column header to sort, or click a locality name to open its full profile.</p>
+              </div>
+            </div>
             <div tabindex="0" role="region" aria-labelledby="explorer-table-cap" class="table-wrapper">
               <table>
                 <caption id="explorer-table-cap" class="visually-hidden">Jaipur Neighborhood Explorer Table</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Neighborhood</th>
-                    <th scope="col">Zone</th>
+                    <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort-table="explorer" data-sort-key="name">Neighborhood ⇅</button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort-table="explorer" data-sort-key="zone">Zone ⇅</button></th>
                     <th scope="col">Police Zone</th>
-                    <th scope="col">Cluster</th>
+                    <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort-table="explorer" data-sort-key="cluster">Cluster ⇅</button></th>
                     <th scope="col">Archetype</th>
-                    <th scope="col">POIs</th>
-                    <th scope="col">Readiness</th>
+                    <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort-table="explorer" data-sort-key="total_pois">POIs ⇅</button></th>
+                    <th scope="col" aria-sort="descending"><button type="button" class="sort-btn is-sorted" data-sort-table="explorer" data-sort-key="readiness">Readiness ↓</button></th>
                     <th scope="col">1st Venue</th>
                     <th scope="col">2nd Venue</th>
                     <th scope="col">3rd Venue</th>
@@ -129,14 +167,19 @@
         <!-- TAB 2: Relocation Finder -->
         <section role="tabpanel" id="panel-finder" aria-labelledby="tab-finder" class="tab-panel" hidden>
           <div class="panel-inner">
-            <h2 class="section-heading">Tune Your Jaipur Lifestyle Priorities</h2>
-            <p class="section-desc">Adjust importance weights (0–10) or pick a preset profile to rank Jaipur neighborhoods live.</p>
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">Tune Your Jaipur Lifestyle Priorities</h2>
+                <p class="section-desc">Adjust importance weights (0–10) or pick a preset profile to rank Jaipur neighborhoods live.</p>
+              </div>
+              <button type="button" id="export-shortlist-btn" class="btn-outline">⬇️ Export Ranked CSV</button>
+            </div>
 
             <div class="preset-row" role="group" aria-label="Relocation Presets">
-              <button type="button" class="btn-outline" data-preset="family">👨‍👩‍👧 Family with Kids</button>
-              <button type="button" class="btn-outline" data-preset="pro">💼 Young Professional</button>
-              <button type="button" class="btn-outline" data-preset="peaceful">🌿 Peaceful &amp; Healthcare</button>
-              <button type="button" class="btn-outline" data-preset="balanced">⚖️ Balanced All-Rounder</button>
+              <button type="button" class="btn-outline preset-btn" data-preset="family">👨‍👩‍👧 Family with Kids</button>
+              <button type="button" class="btn-outline preset-btn" data-preset="pro">💼 Young Professional</button>
+              <button type="button" class="btn-outline preset-btn" data-preset="peaceful">🌿 Peaceful &amp; Healthcare</button>
+              <button type="button" class="btn-outline preset-btn is-active" data-preset="balanced">⚖️ Balanced All-Rounder</button>
             </div>
 
             <div id="finder-sliders" class="finder-sliders-grid"></div>
@@ -309,6 +352,32 @@
       </footer>
     </main>
   </div>
+
+  <!-- Native <dialog> Locality Inspector (follows WAI-ARIA + native modal semantics) -->
+  <dialog id="locality-dialog" class="locality-dialog" closedby="any" aria-labelledby="dlg-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <span id="dlg-badge" class="cluster-pill"></span>
+          <h1 id="dlg-title" class="dialog-title">Locality Profile</h1>
+          <p id="dlg-subtitle" class="dialog-sub"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="icon-close-btn" aria-label="Close locality profile" autofocus>✕</button>
+        </form>
+      </div>
+      <div id="dlg-body" class="dialog-body"></div>
+      <div class="dialog-actions">
+        <button type="button" id="dlg-fly-btn" class="btn-primary">📍 Fly to on Map</button>
+        <button type="button" id="dlg-compare-btn" class="btn-outline">⚖️ Toggle Compare</button>
+        <form method="dialog">
+          <button type="submit" class="btn-outline">Close</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast-live" class="toast-live" role="status" aria-live="polite" hidden></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin=""></script>

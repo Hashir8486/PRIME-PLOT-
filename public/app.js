@@ -1,4 +1,4 @@
-/* PRIME PLOT — Client-side Jaipur Neighborhood Clustering & Livability Explorer */
+/* PRIME PLOT — Interactive Jaipur Neighborhood Clustering & Livability Explorer */
 (() => {
   "use strict";
 
@@ -20,16 +20,23 @@
     selectedZones: new Set(),
     selectedClusters: new Set(),
     weights: { ...PRESETS.balanced },
+    activePreset: "balanced",
     comparePicks: ["Vaishali Nagar", "Malviya Nagar", "C-Scheme", "Mansarovar"],
     venueQuery: "",
     inspectLocality: "MI Road",
-    crimeData: null, // { joinCol, rows, byKey, isDemo }
+    spotlightName: "MI Road",
+    focusedCluster: null,
+    sortState: { key: "readiness", dir: "desc" },
+    activeDialogName: null,
+    crimeData: null,
     safetyWeightPct: 20,
   };
 
   let map = null;
   let markersLayer = null;
   let wardsLayer = null;
+  let markerByName = new Map();
+  let toastTimer = null;
   const charts = {};
 
   function escapeHtml(val) {
@@ -39,6 +46,16 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message) {
+    const el = document.getElementById("toast-live");
+    el.textContent = message;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.hidden = true;
+    }, 2800);
   }
 
   function themePalette() {
@@ -120,29 +137,30 @@
     );
   }
 
-  function setupTabs() {
+  function activateTabById(tabId, focusIt = false) {
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+    const target = document.getElementById(tabId);
+    if (!target) return;
 
-    function activateTab(tab, focusIt = false) {
-      tabs.forEach((t, idx) => {
-        const active = t === tab;
-        t.setAttribute("aria-selected", String(active));
-        t.setAttribute("tabindex", active ? "0" : "-1");
-        panels[idx].hidden = !active;
-      });
-      if (focusIt) {
-        tab.focus();
-      }
-      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
-      if (tab.id === "tab-map" && map) {
-        setTimeout(() => map.invalidateSize(), 60);
-      }
-      Object.values(charts).forEach((ch) => ch && ch.resize());
+    tabs.forEach((t, idx) => {
+      const active = t === target;
+      t.setAttribute("aria-selected", String(active));
+      t.setAttribute("tabindex", active ? "0" : "-1");
+      panels[idx].hidden = !active;
+    });
+    if (focusIt) target.focus();
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (tabId === "tab-map" && map) {
+      setTimeout(() => map.invalidateSize(), 60);
     }
+    Object.values(charts).forEach((ch) => ch && ch.resize());
+  }
 
+  function setupTabs() {
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("click", () => activateTabById(tab.id));
       tab.addEventListener("keydown", (e) => {
         let next = null;
         if (e.key === "ArrowRight") next = (index + 1) % tabs.length;
@@ -151,7 +169,7 @@
         else if (e.key === "End") next = tabs.length - 1;
         if (next !== null) {
           e.preventDefault();
-          activateTab(tabs[next], true);
+          activateTabById(tabs[next].id, true);
         }
       });
     });
@@ -167,12 +185,181 @@
 
     if (state.wards && state.wards.features) {
       wardsLayer = L.geoJSON(state.wards, {
-        style: { color: "#9C6644", weight: 1, fillOpacity: 0.04 },
+        style: { color: "#38BDF8", weight: 1, opacity: 0.45, fillOpacity: 0.04 },
       });
       if (state.showWards) wardsLayer.addTo(map);
     }
 
     markersLayer = L.layerGroup().addTo(map);
+  }
+
+  function flyToLocality(name) {
+    const merged = getMergedLocalities();
+    const loc = merged.find((m) => m.name.toLowerCase() === name.trim().toLowerCase());
+    if (!loc) {
+      showToast(`No locality matched "${name}". Try choosing from the list.`);
+      return;
+    }
+
+    state.selectedZones.add(loc.zone);
+    state.selectedClusters.add(loc.cluster);
+    state.spotlightName = loc.name;
+    activateTabById("tab-map");
+    updateSidebarControls();
+    renderAll();
+
+    if (map) {
+      map.flyTo([loc.lat, loc.lon], 13.8, { duration: 0.65 });
+      setTimeout(() => {
+        const marker = markerByName.get(loc.name);
+        if (marker) marker.openPopup();
+      }, 300);
+    }
+    showToast(`Focused ${loc.name} (${loc.zone})`);
+  }
+
+  function fitMapToLocalities(items) {
+    if (!map || !items.length) return;
+    const bounds = L.latLngBounds(items.map((r) => [r.lat, r.lon]));
+    map.fitBounds(bounds.pad(0.18), { animate: true, maxZoom: 13.5 });
+  }
+
+  function toggleCompareLocality(name) {
+    const idx = state.comparePicks.indexOf(name);
+    if (idx >= 0) {
+      if (state.comparePicks.length > 1) {
+        state.comparePicks.splice(idx, 1);
+        showToast(`Removed ${name} from Compare`);
+      } else {
+        showToast("Keep at least 1 locality in Compare");
+      }
+    } else if (state.comparePicks.length < 4) {
+      state.comparePicks.push(name);
+      showToast(`Added ${name} to Compare (${state.comparePicks.length}/4)`);
+    } else {
+      const removed = state.comparePicks.shift();
+      state.comparePicks.push(name);
+      showToast(`Replaced ${removed} with ${name} in Compare`);
+    }
+    document.querySelectorAll("[data-cmp]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(state.comparePicks.includes(b.dataset.cmp)));
+    });
+    const merged = getMergedLocalities();
+    renderSpotlight(getFilteredLocalities(merged));
+    renderCompareAndVenues(merged, getFilteredLocalities(merged));
+    if (state.activeDialogName === name) {
+      updateDialogCompareButton(name);
+    }
+  }
+
+  function updateDialogCompareButton(name) {
+    const cmpBtn = document.getElementById("dlg-compare-btn");
+    const inCmp = state.comparePicks.includes(name);
+    cmpBtn.textContent = inCmp ? "✓ In Compare (Remove)" : "⚖️ Add to Compare";
+  }
+
+  function openLocalityDialog(name) {
+    const merged = getMergedLocalities();
+    const loc = merged.find((m) => m.name === name);
+    if (!loc) return;
+
+    state.activeDialogName = loc.name;
+    state.spotlightName = loc.name;
+
+    const palette = state.data.meta.cluster_palette;
+    const badge = document.getElementById("dlg-badge");
+    badge.style.background = palette[loc.cluster % palette.length];
+    badge.textContent = `Cluster ${loc.cluster} • ${loc.archetype}`;
+
+    document.getElementById("dlg-title").textContent = loc.name;
+    document.getElementById("dlg-subtitle").textContent =
+      `${loc.zone} Zone • Police Zone: ${loc.police_zone} • (${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)})`;
+
+    const pillars = state.data.meta.pillars;
+    const pillarHtml = pillars
+      .map((p) => {
+        const score = Math.round(loc.pillar_scores[p] || 0);
+        const count = loc.pillars[p] || 0;
+        return `
+          <div class="pillar-bar-row">
+            <div class="pillar-bar-head"><span>${escapeHtml(p)} (${count} POIs)</span><strong>${score}/100</strong></div>
+            <div class="pillar-track"><div class="pillar-fill" style="inline-size:${score}%;"></div></div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const topCats = Object.entries(loc.category_counts || {})
+      .slice(0, 8)
+      .map(([cat, cnt]) => `<span class="venue-chip">${escapeHtml(cat)}: ${cnt}</span>`)
+      .join("");
+
+    const top10Chips = loc.top_10_venues
+      .filter((v) => v && v !== "N/A")
+      .map((v, i) => `<span class="venue-chip">#${i + 1} ${escapeHtml(v)}</span>`)
+      .join("");
+
+    document.getElementById("dlg-body").innerHTML = `
+      <div class="spotlight-score-row">
+        <div class="spot-metric">
+          <div class="spot-metric-label">Amenity Readiness</div>
+          <div class="spot-metric-val">${loc.readiness}/100</div>
+        </div>
+        <div class="spot-metric">
+          <div class="spot-metric-label">POIs (${state.radius.toLocaleString()}m)</div>
+          <div class="spot-metric-val">${loc.total_pois}</div>
+        </div>
+      </div>
+      <div>
+        <div class="spot-metric-label" style="margin-bottom:0.4rem;">5-Pillar Livability Breakdown</div>
+        <div class="pillar-bars">${pillarHtml}</div>
+      </div>
+      <div>
+        <div class="spot-metric-label" style="margin-bottom:0.4rem;">Top Ranked Venues</div>
+        <div class="venue-chip-list">${top10Chips || "<span class='venue-chip'>No venues</span>"}</div>
+      </div>
+      <div>
+        <div class="spot-metric-label" style="margin-bottom:0.4rem;">Leading OSM Category Counts</div>
+        <div class="venue-chip-list">${topCats || "<span class='venue-chip'>No data</span>"}</div>
+      </div>
+    `;
+
+    updateDialogCompareButton(loc.name);
+    const dialog = document.getElementById("locality-dialog");
+    dialog.showModal();
+  }
+
+  function setupDialog() {
+    const dialog = document.getElementById("locality-dialog");
+
+    // Safari fallback for closedby="any" per dialog guidance
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => {
+        pressedOutside = outside(e);
+      });
+      dialog.addEventListener("pointerup", (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+
+    dialog.addEventListener("close", () => {
+      dialog.returnValue = "";
+    });
+
+    document.getElementById("dlg-fly-btn").addEventListener("click", () => {
+      const target = state.activeDialogName;
+      dialog.close();
+      if (target) flyToLocality(target);
+    });
+
+    document.getElementById("dlg-compare-btn").addEventListener("click", () => {
+      if (state.activeDialogName) toggleCompareLocality(state.activeDialogName);
+    });
   }
 
   function updateSidebarControls() {
@@ -244,7 +431,7 @@
       `<strong>Jaipur Neighborhood Clustering &amp; Livability Explorer</strong> — Interactive urban intelligence across ` +
       `<strong>${state.data.localities.length} Jaipur localities</strong> and ` +
       `<strong>${state.data.meta.total_pois.toLocaleString()} OpenStreetMap POIs</strong>. ` +
-      `Explore K-Means neighborhood clusters, tune relocation priorities, compare localities side-by-side, or load Zone crime data.`;
+      `Click any map marker, cluster card, or locality row to inspect live metrics.`;
 
     const visibleMatched = filtered.reduce((acc, row) => acc + row.total_pois, 0);
     const topLeader = [...merged].sort((a, b) => b.readiness - a.readiness)[0];
@@ -273,6 +460,74 @@
     `;
   }
 
+  function renderSpotlight(filtered) {
+    const card = document.getElementById("map-spotlight");
+    const loc =
+      filtered.find((f) => f.name === state.spotlightName) ||
+      [...filtered].sort((a, b) => b.readiness - a.readiness)[0];
+
+    if (!loc) {
+      card.innerHTML = `
+        <div class="spotlight-eyebrow">Locality Spotlight</div>
+        <h3 class="spotlight-title">No localities selected</h3>
+        <p class="spotlight-sub">Adjust Zone or Cluster filters in the sidebar to explore Jaipur neighborhoods.</p>
+      `;
+      return;
+    }
+
+    state.spotlightName = loc.name;
+    const pillars = state.data.meta.pillars;
+    const inCmp = state.comparePicks.includes(loc.name);
+
+    const barsHtml = pillars
+      .map((p) => {
+        const sc = Math.round(loc.pillar_scores[p] || 0);
+        return `
+          <div class="pillar-bar-row">
+            <div class="pillar-bar-head"><span>${escapeHtml(p)}</span><strong>${sc}</strong></div>
+            <div class="pillar-track"><div class="pillar-fill" style="inline-size:${sc}%;"></div></div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const top3Html = loc.top_10_venues
+      .slice(0, 3)
+      .filter((v) => v !== "N/A")
+      .map((v) => `<span class="venue-chip">${escapeHtml(v)}</span>`)
+      .join("");
+
+    card.innerHTML = `
+      <div>
+        <div class="spotlight-eyebrow">Locality Spotlight</div>
+        <h3 class="spotlight-title">${escapeHtml(loc.name)}</h3>
+        <p class="spotlight-sub">${escapeHtml(loc.zone)} &bull; Cluster ${loc.cluster} (${escapeHtml(loc.archetype)})</p>
+      </div>
+      <div class="spotlight-score-row">
+        <div class="spot-metric">
+          <div class="spot-metric-label">Readiness</div>
+          <div class="spot-metric-val">${loc.readiness}/100</div>
+        </div>
+        <div class="spot-metric">
+          <div class="spot-metric-label">Matched POIs</div>
+          <div class="spot-metric-val">${loc.total_pois}</div>
+        </div>
+      </div>
+      <div class="pillar-bars">${barsHtml}</div>
+      <div>
+        <div class="spot-metric-label" style="margin-bottom:0.35rem;">Top Venues</div>
+        <div class="venue-chip-list">${top3Html}</div>
+      </div>
+      <div class="spotlight-actions">
+        <button type="button" id="spot-inspect-btn" class="btn-primary btn-sm">🔍 Full Profile</button>
+        <button type="button" id="spot-compare-btn" class="btn-outline btn-sm">${inCmp ? "✓ In Compare" : "+ Compare"}</button>
+      </div>
+    `;
+
+    document.getElementById("spot-inspect-btn").addEventListener("click", () => openLocalityDialog(loc.name));
+    document.getElementById("spot-compare-btn").addEventListener("click", () => toggleCompareLocality(loc.name));
+  }
+
   function renderMapAndExplorer(filtered) {
     const palette = state.data.meta.cluster_palette;
     const zoneColors = state.data.meta.zone_colors;
@@ -284,20 +539,26 @@
     }
 
     markersLayer.clearLayers();
+    markerByName = new Map();
+
     filtered.forEach((row) => {
       let col = palette[row.cluster % palette.length];
-      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#3B82F6";
+      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#38BDF8";
       else if (state.colorBy === "readiness") {
-        col = row.readiness >= 75 ? "#16A34A" : row.readiness >= 50 ? "#F59E0B" : "#E0522D";
+        col = row.readiness >= 75 ? "#34D399" : row.readiness >= 50 ? "#F59E0B" : "#F43F5E";
       }
 
-      const radiusPx = 7 + Math.min(6, Math.floor(row.total_pois / 80));
+      const isSpot = row.name === state.spotlightName;
+      const isClusterFocused = state.focusedCluster !== null && row.cluster === state.focusedCluster;
+      const dimmed = state.focusedCluster !== null && row.cluster !== state.focusedCluster;
+
+      const radiusPx = 7 + Math.min(6, Math.floor(row.total_pois / 80)) + (isSpot || isClusterFocused ? 3 : 0);
       const marker = L.circleMarker([row.lat, row.lon], {
         radius: radiusPx,
-        color: col,
-        weight: 2,
+        color: isSpot || isClusterFocused ? "#FFFFFF" : col,
+        weight: isSpot || isClusterFocused ? 3 : 2,
         fillColor: col,
-        fillOpacity: 0.84,
+        fillOpacity: dimmed ? 0.25 : 0.88,
       });
 
       const popupHtml = `
@@ -307,12 +568,24 @@
           <hr style="margin:5px 0;border:0;border-top:1px solid rgba(148,163,184,0.3);">
           <strong>Cluster:</strong> ${row.cluster} | <strong>Readiness:</strong> ${row.readiness}/100<br>
           <strong>Matched POIs:</strong> ${row.total_pois}<br>
-          <strong>Top 3:</strong> ${row.top_10_venues.slice(0, 3).map(escapeHtml).join(", ")}
+          <strong>Top 3:</strong> ${row.top_10_venues.slice(0, 3).map(escapeHtml).join(", ")}<br>
+          <button type="button" data-popup-inspect="${escapeHtml(row.name)}" style="margin-top:6px;padding:4px 8px;border-radius:6px;border:0;background:#22D3EE;color:#06131F;font-weight:700;cursor:pointer;">Inspect Full Profile</button>
         </div>
       `;
       marker.bindPopup(popupHtml);
       marker.bindTooltip(`${row.name} (Cluster ${row.cluster} | Readiness ${row.readiness})`);
+      marker.on("click", () => {
+        state.spotlightName = row.name;
+        renderSpotlight(filtered);
+      });
+      marker.on("popupopen", (e) => {
+        const btn = e.popup.getElement().querySelector("[data-popup-inspect]");
+        if (btn) {
+          btn.addEventListener("click", () => openLocalityDialog(btn.dataset.popupInspect));
+        }
+      });
       marker.addTo(markersLayer);
+      markerByName.set(row.name, marker);
     });
 
     const legendItems = [];
@@ -323,9 +596,9 @@
     } else if (state.colorBy === "zone") {
       Object.entries(zoneColors).forEach(([z, c]) => legendItems.push([c, z]));
     } else {
-      legendItems.push(["#16A34A", "High Readiness (75+)"]);
+      legendItems.push(["#34D399", "High Readiness (75+)"]);
       legendItems.push(["#F59E0B", "Moderate Readiness (50–74)"]);
-      legendItems.push(["#E0522D", "Developing Coverage (<50)"]);
+      legendItems.push(["#F43F5E", "Developing Coverage (<50)"]);
     }
 
     document.getElementById("map-legend").innerHTML =
@@ -337,16 +610,20 @@
         )
         .join("");
 
-    // Cluster cards
-    document.getElementById("cluster-cards").innerHTML = cSlice.profiles
+    renderSpotlight(filtered);
+
+    // Interactive Cluster Cards
+    const cardsEl = document.getElementById("cluster-cards");
+    cardsEl.innerHTML = cSlice.profiles
       .map((p) => {
         const col = palette[p.cluster % palette.length];
         const mix = p.top_categories
           .slice(0, 3)
           .map(([c, s]) => `${c} (${Math.round(s * 100)}%)`)
           .join(", ");
+        const isFocused = state.focusedCluster === p.cluster;
         return `
-          <article class="cluster-card">
+          <article class="cluster-card ${isFocused ? "is-focused" : ""}" data-card-cluster="${p.cluster}">
             <span class="cluster-pill" style="background:${col};">Cluster ${p.cluster} &bull; ${p.count} localities</span>
             <h3 class="cluster-title">${escapeHtml(p.archetype)}</h3>
             <div class="cluster-meta">
@@ -354,20 +631,98 @@
               <strong>Defining Mix:</strong> ${escapeHtml(mix)}<br>
               <strong>Areas:</strong> ${escapeHtml(p.neighborhoods.join(", "))}
             </div>
+            <div class="card-action-row">
+              <button type="button" class="btn-outline btn-sm" data-focus-cl="${p.cluster}">📍 Focus on Map</button>
+              <button type="button" class="btn-outline btn-sm" data-filter-cl="${p.cluster}">Filter Only #${p.cluster}</button>
+            </div>
           </article>
         `;
       })
       .join("");
 
-    // Explorer table
+    cardsEl.querySelectorAll("[data-card-cluster]").forEach((card) => {
+      const clId = Number(card.dataset.cardCluster);
+      card.addEventListener("mouseenter", () => {
+        state.focusedCluster = clId;
+        renderMarkersOnly(filtered);
+      });
+      card.addEventListener("mouseleave", () => {
+        state.focusedCluster = null;
+        renderMarkersOnly(filtered);
+      });
+    });
+
+    cardsEl.querySelectorAll("[data-focus-cl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cl = Number(btn.dataset.focusCl);
+        state.selectedClusters.add(cl);
+        const items = getFilteredLocalities(getMergedLocalities()).filter((r) => r.cluster === cl);
+        if (items.length) {
+          state.spotlightName = items[0].name;
+          fitMapToLocalities(items);
+          renderAll();
+          showToast(`Zoomed to Cluster ${cl} (${items.length} localities)`);
+        }
+      });
+    });
+
+    cardsEl.querySelectorAll("[data-filter-cl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cl = Number(btn.dataset.filterCl);
+        state.selectedClusters = new Set([cl]);
+        renderClusterFilterPills();
+        const items = getFilteredLocalities(getMergedLocalities());
+        fitMapToLocalities(items);
+        renderAll();
+        showToast(`Showing only Cluster ${cl}`);
+      });
+    });
+
+    renderExplorerTable(filtered);
+  }
+
+  function renderMarkersOnly(filtered) {
+    const palette = state.data.meta.cluster_palette;
+    const zoneColors = state.data.meta.zone_colors;
+    filtered.forEach((row) => {
+      const marker = markerByName.get(row.name);
+      if (!marker) return;
+      let col = palette[row.cluster % palette.length];
+      if (state.colorBy === "zone") col = zoneColors[row.zone] || "#38BDF8";
+      else if (state.colorBy === "readiness") {
+        col = row.readiness >= 75 ? "#34D399" : row.readiness >= 50 ? "#F59E0B" : "#F43F5E";
+      }
+      const isSpot = row.name === state.spotlightName;
+      const isFocused = state.focusedCluster !== null && row.cluster === state.focusedCluster;
+      const dimmed = state.focusedCluster !== null && row.cluster !== state.focusedCluster;
+      marker.setStyle({
+        color: isSpot || isFocused ? "#FFFFFF" : col,
+        weight: isSpot || isFocused ? 3 : 2,
+        fillOpacity: dimmed ? 0.25 : 0.88,
+      });
+      marker.setRadius(7 + Math.min(6, Math.floor(row.total_pois / 80)) + (isSpot || isFocused ? 3 : 0));
+    });
+  }
+
+  function renderExplorerTable(filtered) {
     const showSafety = state.crimeData !== null;
     document.querySelectorAll(".safety-col").forEach((el) => (el.hidden = !showSafety));
-    const sorted = [...filtered].sort((a, b) => b.readiness - a.readiness);
-    document.getElementById("explorer-tbody").innerHTML = sorted
+
+    const { key, dir } = state.sortState;
+    const mult = dir === "asc" ? 1 : -1;
+    const sorted = [...filtered].sort((a, b) => {
+      const va = a[key];
+      const vb = b[key];
+      if (typeof va === "string" && typeof vb === "string") return mult * va.localeCompare(vb);
+      return mult * ((Number(va) || 0) - (Number(vb) || 0));
+    });
+
+    const tbody = document.getElementById("explorer-tbody");
+    tbody.innerHTML = sorted
       .map(
         (r) => `
         <tr>
-          <th scope="row">${escapeHtml(r.name)}</th>
+          <th scope="row"><button type="button" class="link-btn" data-inspect-locality="${escapeHtml(r.name)}">${escapeHtml(r.name)}</button></th>
           <td>${escapeHtml(r.zone)}</td>
           <td>${escapeHtml(r.police_zone)}</td>
           <td>${r.cluster}</td>
@@ -387,12 +742,39 @@
       `
       )
       .join("");
+
+    tbody.querySelectorAll("[data-inspect-locality]").forEach((btn) => {
+      btn.addEventListener("click", () => openLocalityDialog(btn.dataset.inspectLocality));
+    });
+  }
+
+  function setupTableSorting() {
+    document.querySelectorAll('[data-sort-table="explorer"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.sortKey;
+        if (state.sortState.key === key) {
+          state.sortState.dir = state.sortState.dir === "desc" ? "asc" : "desc";
+        } else {
+          state.sortState = { key, dir: key === "name" || key === "zone" ? "asc" : "desc" };
+        }
+
+        document.querySelectorAll('[data-sort-table="explorer"]').forEach((b) => {
+          const th = b.closest("th");
+          const k = b.dataset.sortKey;
+          const active = k === state.sortState.key;
+          b.classList.toggle("is-sorted", active);
+          const labelBase = b.textContent.replace(/[↑↓⇅]/g, "").trim();
+          b.textContent = active ? `${labelBase} ${state.sortState.dir === "asc" ? "↑" : "↓"}` : `${labelBase} ⇅`;
+          if (th) th.setAttribute("aria-sort", active ? (state.sortState.dir === "asc" ? "ascending" : "descending") : "none");
+        });
+
+        renderExplorerTable(getFilteredLocalities(getMergedLocalities()));
+      });
+    });
   }
 
   function upsertChart(id, config) {
-    if (charts[id]) {
-      charts[id].destroy();
-    }
+    if (charts[id]) charts[id].destroy();
     const ctx = document.getElementById(id).getContext("2d");
     charts[id] = new Chart(ctx, config);
   }
@@ -417,6 +799,8 @@
       inp.addEventListener("input", () => {
         const p = inp.dataset.pillar;
         state.weights[p] = Number(inp.value);
+        state.activePreset = "";
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("is-active"));
         document.getElementById(`val-${p}`).textContent = inp.value;
         renderFinder(getFilteredLocalities(getMergedLocalities()));
       });
@@ -424,8 +808,10 @@
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const preset = PRESETS[btn.dataset.preset];
-        Object.assign(state.weights, preset);
+        const presetKey = btn.dataset.preset;
+        state.activePreset = presetKey;
+        Object.assign(state.weights, PRESETS[presetKey]);
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
         state.data.meta.pillars.forEach((p) => {
           const slider = document.getElementById(`slider-${p}`);
           const lbl = document.getElementById(`val-${p}`);
@@ -433,19 +819,44 @@
           if (lbl) lbl.textContent = state.weights[p];
         });
         renderFinder(getFilteredLocalities(getMergedLocalities()));
+        showToast(`Applied "${btn.textContent.trim()}" weights`);
       });
+    });
+
+    document.getElementById("export-shortlist-btn").addEventListener("click", () => {
+      const ranked = [...getFilteredLocalities(getMergedLocalities())].sort(
+        (a, b) => b.finalFinderScore - a.finalFinderScore
+      );
+      const headers = ["Rank", "Neighborhood", "Zone", "Police_Zone", "Cluster", "Archetype", "Match_Score", "Readiness", "Total_POIs"];
+      const csvCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        headers.join(","),
+        ...ranked.map((r, i) =>
+          [i + 1, r.name, r.zone, r.police_zone, r.cluster, r.archetype, r.finalFinderScore, r.readiness, r.total_pois]
+            .map(csvCell)
+            .join(",")
+        ),
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "prime_plot_ranked_jaipur.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported ranked Jaipur shortlist CSV");
     });
   }
 
   function renderFinder(filtered) {
     const tp = themePalette();
-    const safetyWrap = document.getElementById("safety-weight-wrap");
-    safetyWrap.hidden = state.crimeData === null;
+    document.getElementById("safety-weight-wrap").hidden = state.crimeData === null;
 
     const ranked = [...filtered].sort((a, b) => b.finalFinderScore - a.finalFinderScore);
     const medals = ["🥇 #1 Top Match", "🥈 #2 Runner-Up", "🥉 #3 Strong Contender"];
 
-    document.getElementById("podium-grid").innerHTML = ranked
+    const podiumEl = document.getElementById("podium-grid");
+    podiumEl.innerHTML = ranked
       .slice(0, 3)
       .map(
         (r, i) => `
@@ -458,10 +869,21 @@
             <strong>Cluster ${r.cluster}:</strong> ${escapeHtml(r.archetype)}<br>
             <strong>POIs:</strong> ${r.total_pois} | <strong>Parks:</strong> ${r.pillars["Green & Fitness"] || 0} | <strong>Health:</strong> ${r.pillars.Healthcare || 0}
           </div>
+          <div class="card-action-row">
+            <button type="button" class="btn-outline btn-sm" data-podium-inspect="${escapeHtml(r.name)}">🔍 Profile</button>
+            <button type="button" class="btn-outline btn-sm" data-podium-fly="${escapeHtml(r.name)}">📍 Map</button>
+          </div>
         </article>
       `
       )
       .join("");
+
+    podiumEl.querySelectorAll("[data-podium-inspect]").forEach((btn) => {
+      btn.addEventListener("click", () => openLocalityDialog(btn.dataset.podiumInspect));
+    });
+    podiumEl.querySelectorAll("[data-podium-fly]").forEach((btn) => {
+      btn.addEventListener("click", () => flyToLocality(btn.dataset.podiumFly));
+    });
 
     const top10 = ranked.slice(0, 10);
     const zColors = state.data.meta.zone_colors;
@@ -490,12 +912,13 @@
       },
     });
 
-    document.getElementById("finder-tbody").innerHTML = ranked
+    const ftbody = document.getElementById("finder-tbody");
+    ftbody.innerHTML = ranked
       .map(
         (r, idx) => `
         <tr>
           <td>#${idx + 1}</td>
-          <th scope="row">${escapeHtml(r.name)}</th>
+          <th scope="row"><button type="button" class="link-btn" data-inspect-locality="${escapeHtml(r.name)}">${escapeHtml(r.name)}</button></th>
           <td>${escapeHtml(r.zone)}</td>
           <td><strong>${r.finalFinderScore.toFixed(1)}</strong></td>
           <td>${r.readiness.toFixed(1)}</td>
@@ -510,6 +933,10 @@
       `
       )
       .join("");
+
+    ftbody.querySelectorAll("[data-inspect-locality]").forEach((btn) => {
+      btn.addEventListener("click", () => openLocalityDialog(btn.dataset.inspectLocality));
+    });
   }
 
   function setupCompareControls() {
@@ -525,22 +952,7 @@
       .join("");
 
     selWrap.querySelectorAll("button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const name = btn.dataset.cmp;
-        const idx = state.comparePicks.indexOf(name);
-        if (idx >= 0) {
-          if (state.comparePicks.length > 1) state.comparePicks.splice(idx, 1);
-        } else if (state.comparePicks.length < 4) {
-          state.comparePicks.push(name);
-        } else {
-          state.comparePicks.shift();
-          state.comparePicks.push(name);
-        }
-        selWrap.querySelectorAll("button").forEach((b) => {
-          b.setAttribute("aria-pressed", String(state.comparePicks.includes(b.dataset.cmp)));
-        });
-        renderCompareAndVenues(getMergedLocalities(), getFilteredLocalities(getMergedLocalities()));
-      });
+      btn.addEventListener("click", () => toggleCompareLocality(btn.dataset.cmp));
     });
 
     const inspectSel = document.getElementById("inspect-locality");
@@ -573,11 +985,11 @@
       type: "radar",
       data: {
         labels: pillars,
-        datasets: picks.map((row, idx) => {
+        datasets: picks.map((row) => {
           const c = palette[row.cluster % palette.length];
           return {
             label: row.name,
-            data: pillars.map((p) => Math.round((100 * (row.pillars[p] || 0)) / maxByPillar[p] * 10) / 10),
+            data: pillars.map((p) => Math.round(((100 * (row.pillars[p] || 0)) / maxByPillar[p]) * 10) / 10),
             borderColor: c,
             backgroundColor: `${c}2E`,
             borderWidth: 2.2,
@@ -634,11 +1046,12 @@
       })
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    document.getElementById("top10-tbody").innerHTML = rows
+    const tbody = document.getElementById("top10-tbody");
+    tbody.innerHTML = rows
       .map(
         (r) => `
         <tr>
-          <th scope="row">${escapeHtml(r.name)}</th>
+          <th scope="row"><button type="button" class="link-btn" data-inspect-locality="${escapeHtml(r.name)}">${escapeHtml(r.name)}</button></th>
           <td>${escapeHtml(r.zone)}</td>
           <td>${r.cluster}</td>
           ${r.top_10_venues.map((v) => `<td>${escapeHtml(v)}</td>`).join("")}
@@ -646,6 +1059,10 @@
       `
       )
       .join("");
+
+    tbody.querySelectorAll("[data-inspect-locality]").forEach((btn) => {
+      btn.addEventListener("click", () => openLocalityDialog(btn.dataset.inspectLocality));
+    });
   }
 
   function renderCategoryInspect(merged) {
@@ -880,7 +1297,7 @@
             label: "Total Incidents",
             data: rows.map((r) => r.Total),
             backgroundColor: rows.map((r) =>
-              r.Safety_Index >= 75 ? "#16A34A" : r.Safety_Index >= 50 ? "#F59E0B" : "#E0522D"
+              r.Safety_Index >= 75 ? "#34D399" : r.Safety_Index >= 50 ? "#F59E0B" : "#F43F5E"
             ),
             borderRadius: 6,
           },
@@ -921,6 +1338,7 @@
       const parsed = parseCsvText(state.data.sample_crime_csv);
       state.crimeData = { ...parsed, isDemo: true };
       renderAll();
+      showToast("Loaded sample Police Zone safety data");
     });
 
     document.getElementById("clear-crime-btn").addEventListener("click", () => {
@@ -928,6 +1346,7 @@
       document.getElementById("crime-status").textContent = "";
       document.getElementById("crime-file-input").value = "";
       renderAll();
+      showToast("Cleared crime data");
     });
 
     document.getElementById("crime-file-input").addEventListener("change", async (e) => {
@@ -939,6 +1358,7 @@
         const parsed = parseCsvText(text);
         state.crimeData = { ...parsed, isDemo: false };
         renderAll();
+        showToast(`Loaded ${file.name}`);
       } catch (err) {
         statusEl.classList.add("is-error");
         statusEl.textContent = err.message;
@@ -952,7 +1372,13 @@
     });
   }
 
-  function setupSidebarBindings() {
+  function syncRadiusChips() {
+    document.querySelectorAll("[data-radius-preset]").forEach((btn) => {
+      btn.classList.toggle("is-selected", Number(btn.dataset.radiusPreset) === state.radius);
+    });
+  }
+
+  function setupSidebarAndQuickJump() {
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.theme = btn.dataset.themeChoice;
@@ -969,12 +1395,25 @@
     document.getElementById("radius-slider").addEventListener("input", (e) => {
       state.radius = Number(e.target.value);
       document.getElementById("radius-value").textContent = `${state.radius.toLocaleString()} m`;
+      syncRadiusChips();
       renderAll();
+    });
+
+    document.querySelectorAll("[data-radius-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.radius = Number(btn.dataset.radiusPreset);
+        document.getElementById("radius-slider").value = String(state.radius);
+        document.getElementById("radius-value").textContent = `${state.radius.toLocaleString()} m`;
+        syncRadiusChips();
+        renderAll();
+        showToast(`Catchment radius set to ${state.radius.toLocaleString()}m`);
+      });
     });
 
     document.getElementById("k-slider").addEventListener("input", (e) => {
       state.k = Number(e.target.value);
       document.getElementById("k-value").textContent = String(state.k);
+      state.focusedCluster = null;
       renderClusterFilterPills();
       renderAll();
     });
@@ -987,6 +1426,42 @@
     document.getElementById("wards-toggle").addEventListener("change", (e) => {
       state.showWards = e.target.checked;
       renderMapAndExplorer(getFilteredLocalities(getMergedLocalities()));
+    });
+
+    document.getElementById("reset-filters-btn").addEventListener("click", () => {
+      state.radius = state.data.meta.default_radius;
+      state.k = state.data.meta.default_k;
+      state.focusedCluster = null;
+      state.selectedZones = new Set(state.data.localities.map((l) => l.zone));
+      state.selectedClusters = new Set(getClusterSlice().profiles.map((p) => p.cluster));
+      document.getElementById("radius-slider").value = String(state.radius);
+      document.getElementById("radius-value").textContent = `${state.radius.toLocaleString()} m`;
+      document.getElementById("k-slider").value = String(state.k);
+      document.getElementById("k-value").textContent = String(state.k);
+      syncRadiusChips();
+      updateSidebarControls();
+      renderAll();
+      fitMapToLocalities(getMergedLocalities());
+      showToast("Reset all filters");
+    });
+
+    document.getElementById("reset-zoom-btn").addEventListener("click", () => {
+      state.focusedCluster = null;
+      const items = getFilteredLocalities(getMergedLocalities());
+      fitMapToLocalities(items);
+      renderMapAndExplorer(items);
+    });
+
+    // Quick-jump datalist + form
+    const dl = document.getElementById("jaipur-locality-list");
+    dl.innerHTML = state.data.localities
+      .map((l) => `<option value="${escapeHtml(l.name)}"></option>`)
+      .join("");
+
+    document.getElementById("quick-jump-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("quick-jump-input").value.trim();
+      if (val) flyToLocality(val);
     });
   }
 
@@ -1002,6 +1477,9 @@
 
   async function boot() {
     setupTabs();
+    setupDialog();
+    setupTableSorting();
+
     const dataResp = await fetch("data/prime_plot_data.json");
     if (!dataResp.ok) throw new Error("Failed to load data/prime_plot_data.json");
     state.data = await dataResp.json();
@@ -1020,7 +1498,7 @@
 
     initMap();
     updateSidebarControls();
-    setupSidebarBindings();
+    setupSidebarAndQuickJump();
     setupFinderSliders();
     setupCompareControls();
     setupCrimeHandlers();
