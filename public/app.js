@@ -2135,7 +2135,6 @@
     const header = document.getElementById("site-header");
     const progressEl = document.getElementById("scroll-progress-bar");
     const backdropEl = document.querySelector(".bg-backdrop");
-    const topBtn = document.getElementById("scroll-top-btn");
 
     const motionOk = !window.matchMedia || window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
     const supportsCssScroll = typeof CSS !== "undefined" && typeof CSS.supports === "function"
@@ -2167,7 +2166,6 @@
       lastY = y;
 
       if (header) header.classList.toggle("is-scrolled", y > 24);
-      if (topBtn) topBtn.classList.toggle("is-visible", y > 320);
 
       const docEl = document.documentElement;
       const maxScroll = Math.max(1, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
@@ -2197,12 +2195,6 @@
       },
       { passive: true }
     );
-
-    if (topBtn) {
-      topBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: motionOk ? "smooth" : "auto" });
-      });
-    }
 
     updateOnScroll();
   }
