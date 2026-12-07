@@ -513,6 +513,10 @@
     document.querySelectorAll("#cluster-filters [data-cl]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(state.selectedClusters.has(Number(btn.dataset.cl))));
     });
+    const mobileSummary = document.getElementById("sidebar-mobile-summary");
+    if (mobileSummary) {
+      mobileSummary.textContent = `${state.radius.toLocaleString()}m · K=${state.k} · ${state.selectedZones.size}Z`;
+    }
   }
 
   function updateSidebarControls() {
@@ -2203,9 +2207,34 @@
     updateOnScroll();
   }
 
+  function setupMobileSidebar() {
+    const btn = document.getElementById("sidebar-toggle-btn");
+    const controls = document.getElementById("sidebar-controls");
+    if (!btn || !controls) return;
+
+    const mq = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 960px)") : null;
+    function syncForViewport() {
+      const isMobile = Boolean(mq && mq.matches);
+      controls.hidden = isMobile;
+      btn.setAttribute("aria-expanded", String(!isMobile));
+    }
+
+    btn.addEventListener("click", () => {
+      const nextOpen = controls.hidden;
+      controls.hidden = !nextOpen;
+      btn.setAttribute("aria-expanded", String(nextOpen));
+    });
+
+    if (mq && typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", syncForViewport);
+    }
+    syncForViewport();
+  }
+
   async function boot() {
     setupThemeToggle();
     setupNavbar();
+    setupMobileSidebar();
     setupTabs();
     setupDialog();
     setupTableSorting();
